@@ -1,128 +1,164 @@
 import os
+import json
+import requests
 import torch
-from transformers import AutoTokenizer, AutoModelForSequenceClassification
-from typing import List
-
+import gc
 from langchain_chroma import Chroma
 from langchain_huggingface import HuggingFaceEmbeddings
-from langchain_ollama import OllamaLLM
-from langchain_core.prompts import PromptTemplate
-from langchain_classic.chains import RetrievalQA
-from pydantic import ConfigDict, Field, SkipValidation
 from langchain_community.retrievers import BM25Retriever
-from langchain_community.document_compressors import FlashrankRerank
-from langchain_core.documents import Document
-from langchain_core.retrievers import BaseRetriever
+from flashrank import Ranker, RerankRequest
+from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
 # --- CONFIGURATION ---
-LOCAL_MODEL_PATH = "../models/all-MiniLM-L6-v2"
-# Note: For fully offline, download 'cross-encoder/nli-distilroberta-base' to this path
-NLI_MODEL_PATH = "cross-encoder/nli-distilroberta-base"
-DB_PATH = "../vector_db"
-MODEL_NAME = "llama3"
-os.environ["TRANSFORMERS_OFFLINE"] = "1"
+LOCAL_MODEL_PATH = "sentence-transformers/all-MiniLM-L6-v2"
+DB_PATH = "vector_db"
+OLLAMA_URL = "http://127.0.0.1:11434/api/generate"
+NLI_MODEL_NAME = "cross-encoder/nli-distilroberta-base"
 
-# --- FEATURE 3: NLI GUARDRAIL CLASS ---
-class LexiGuardValidator:
-    def __init__(self, model_name=NLI_MODEL_PATH):
-        print(f"--- Loading NLI Guardrail Model ({model_name}) ---")
-        self.tokenizer = AutoTokenizer.from_pretrained(model_name)
-        self.model = AutoModelForSequenceClassification.from_pretrained(model_name)
-        self.labels = ['contradiction', 'neutral', 'entailment']
+# Ensure offline mode is disabled just for the initial model download
+os.environ['TRANSFORMERS_OFFLINE'] = '0'
+os.environ['HF_DATASETS_OFFLINE'] = '0'
 
-    def validate(self, context: str, response: str):
-        # We check the entailment between the retrieved source and LLM response
-        inputs = self.tokenizer(context, response, return_tensors='pt', truncation=True, max_length=512)
-        with torch.no_grad():
-            outputs = self.model(**inputs)
-            scores = torch.softmax(outputs.logits, dim=1).tolist()[0]
+def run_lexiguard_pipeline(query):
+    print("\n--- 1. Initializing Hybrid Engines (Dense + Sparse) ---")
 
-        label = self.labels[scores.index(max(scores))]
-        confidence = max(scores)
-        return label, confidence
+    # Load Embeddings and Database (Forced to CPU to prevent VRAM crash)
+    try:
+        embedding_function = HuggingFaceEmbeddings(
+            model_name=LOCAL_MODEL_PATH,
+            model_kwargs={'device': 'cpu'}
+        )
+        db = Chroma(persist_directory=DB_PATH, embedding_function=embedding_function)
+    except Exception as e:
+        raise RuntimeError(f"Database/Embedding Error: {str(e)}\nMake sure you are running from the root folder!")
 
-# --- MANUAL HYBRID RETRIEVER ---
-class HybridRetriever(BaseRetriever):
-    bm25: SkipValidation[BM25Retriever] = Field(description="Keyword retriever")
-    vector: SkipValidation[any] = Field(description="Vector retriever")
-    k: int = 10
+    # Dense Search (Get top 15 broad matches)
+    dense_docs = db.similarity_search(query, k=15)
 
-    model_config = ConfigDict(arbitrary_types_allowed=True)
+    if not dense_docs:
+        return "No relevant documents found.", 0.0, "Error", "None"
 
-    def _get_relevant_documents(self, query: str, **kwargs) -> List[Document]:
-        bm25_docs = self.bm25.invoke(query)
-        vector_docs = self.vector.invoke(query)
-        seen = set()
-        combined = []
-        for doc in bm25_docs + vector_docs:
-            if doc.page_content not in seen:
-                seen.add(doc.page_content)
-                combined.append(doc)
-        return combined[: self.k]
+    # Sparse Search (BM25 Keyword matching on the dense results)
+    bm25_retriever = BM25Retriever.from_documents(dense_docs)
+    bm25_retriever.k = 10
+    sparse_docs = bm25_retriever.invoke(query)
 
-def flashrank_rerank(query: str, docs: List[Document], top_k: int = 5):
-    compressor = FlashrankRerank()
-    reranked = compressor.compress_documents(documents=docs, query=query)
-    return reranked[:top_k]
-
-def run_hybrid_audit(user_query):
-    print("--- 1. Initializing Hybrid Engines (Dense + Sparse) ---")
-    embedding_function = HuggingFaceEmbeddings(model_name=LOCAL_MODEL_PATH)
-    db = Chroma(persist_directory=DB_PATH, embedding_function=embedding_function)
-    vector_retriever = db.as_retriever(search_kwargs={"k": 10})
-
-    all_docs = db.get()
-    langchain_docs = [Document(page_content=text, metadata=meta) for text, meta in zip(all_docs["documents"], all_docs["metadatas"])]
-    bm25_retriever = BM25Retriever.from_documents(langchain_docs)
-
-    hybrid_retriever = HybridRetriever(bm25=bm25_retriever, vector=vector_retriever, k=15)
+    # Combine and deduplicate documents
+    combined_docs = {doc.page_content: doc for doc in dense_docs + sparse_docs}.values()
 
     print("--- 2. Applying FlashRank Reranking (CPU-Optimized) ---")
-    retrieved_docs = hybrid_retriever.invoke(user_query)
-    reranked_docs = flashrank_rerank(user_query, retrieved_docs, top_k=5)
+    ranker = Ranker(model_name="ms-marco-MultiBERT-L-12", cache_dir="models/flashrank_cache")
 
-    # Combine context for NLI validation later
-    full_source_text = "\n".join([doc.page_content for doc in reranked_docs])
+    # Format for FlashRank
+    passages = [
+        {"id": i, "text": doc.page_content, "meta": doc.metadata}
+        for i, doc in enumerate(combined_docs)
+    ]
+    rerankrequest = RerankRequest(query=query, passages=passages)
+    reranked_results = ranker.rerank(rerankrequest)
 
-    llm = OllamaLLM(model=MODEL_NAME)
-    template = """
-    SYSTEM: You are the LexiGuard Compliance Auditor.
-    Use the following RERANKED legal context to answer.
-    CONTEXT: {context}
-    QUERY: {question}
-    OUTPUT:
-    ### SITUATIONAL ANALYSIS
-    ### COMPLIANCE RISK: [SCORE 0-100]
-    ### RECOMMENDED ACTION
-    """
-    prompt = PromptTemplate(template=template, input_variables=["context", "question"])
+    # Extract Top 3 Reranked Documents
+    top_3_docs = reranked_results[:3]
+    context_text = "\n\n".join([doc['text'] for doc in top_3_docs])
 
-    qa_chain = RetrievalQA.from_chain_type(
-        llm=llm, chain_type="stuff", retriever=db.as_retriever(),
-        return_source_documents=True, chain_type_kwargs={"prompt": prompt}
-    )
+    # Grab the top source cited for telemetry
+    top_source = "Unknown Source"
+    if len(top_3_docs) > 0 and 'meta' in top_3_docs[0] and 'source_act' in top_3_docs[0]['meta']:
+        top_source = top_3_docs[0]['meta']['source_act']
 
     print("--- 3. Running Final Reasoning ---")
-    response = qa_chain.invoke({"query": user_query, "input_documents": reranked_docs})
-    answer = response["result"]
 
-    # --- GUARDRAIL STEP ---
-    validator = LexiGuardValidator()
-    status, conf = validator.validate(full_source_text, answer)
+    # Strict Prompt Engineering for Llama 3
+    system_prompt = f"""You are LexiGuard, an expert corporate legal AI.
+    Analyze the query using ONLY the provided statutory context.
+    Do not use outside knowledge.
 
-    print("\n" + "=" * 50)
-    print("      LEXIGUARD HYBRID AUDIT REPORT      ")
-    print("=" * 50 + "\n")
-    print(answer)
+    Context:
+    {context_text}
 
-    print("\n" + "-" * 50)
-    print(f"VERIFICATION STATUS: {status.upper()} ({conf:.2%} Confidence)")
-    if status == 'contradiction':
-        print("--->Response contradicts retrieved legal text!")
-    elif status == 'entailment':
-        print("--->Logically consistent with statutory sources.")
-    print("-" * 50)
+    Query: {query}
+
+    You MUST output your response exactly in this format:
+    ### Legal Analysis
+    [Explain the law clearly]
+
+    ### Compliance Verdict
+    [State if it is Compliant, Non-Compliant, or a Grey Area]
+
+    ### Citations
+    [List the specific sections and acts referenced]
+    """
+
+    payload = {
+        "model": "llama3",
+        "prompt": system_prompt,
+        "stream": False,
+        "temperature": 0.1 # Keep it strictly factual
+    }
+
+    try:
+        response = requests.post(OLLAMA_URL, json=payload)
+        response.raise_for_status()
+        final_response = response.json().get("response", "Error generating response.")
+    except Exception as e:
+        final_response = f"LLM Generation Error: Ensure Ollama is running. Details: {str(e)}"
+        return final_response, 0.0, "Error", top_source
+
+    print("--- 4. Loading NLI Guardrail Model ---")
+    # Cross-Encoder Guardrail to prevent hallucinations
+    tokenizer = AutoTokenizer.from_pretrained(NLI_MODEL_NAME)
+    # Force the guardrail to run on CPU
+    model = AutoModelForSequenceClassification.from_pretrained(NLI_MODEL_NAME).to("cpu")
+
+    # Compare the actual law (premise) to Llama's answer (hypothesis)
+    inputs = tokenizer(context_text, final_response, return_tensors="pt", truncation=True, max_length=512)
+    # Ensure inputs are specifically sent to CPU as well
+    inputs = {k: v.to('cpu') for k, v in inputs.items()}
+
+    with torch.no_grad():
+        logits = model(**inputs).logits
+
+    probs = torch.softmax(logits, dim=1).squeeze()
+
+    # Assuming standard NLI labels: 0=Contradiction, 1=Neutral, 2=Entailment
+    entailment_score = probs[2].item()
+    neutral_score = probs[1].item()
+    contradiction_score = probs[0].item()
+
+    # Calculate Confidence %
+    if entailment_score > contradiction_score and entailment_score > neutral_score:
+        nli_confidence = round(entailment_score * 100, 2)
+    elif neutral_score > contradiction_score:
+        nli_confidence = round(neutral_score * 100, 2)
+    else:
+        nli_confidence = round((1 - contradiction_score) * 100, 2) # Inverse for contradiction
+
+    # Extract Verdict String for the UI
+    verdict = "Grey Area"
+    if "### Compliance Verdict\nCompliant" in final_response or "### Compliance Verdict\n\nCompliant" in final_response:
+        verdict = "Compliant"
+    elif "### Compliance Verdict\nNon-Compliant" in final_response or "### Compliance Verdict\n\nNon-Compliant" in final_response:
+        verdict = "Non-Compliant"
+
+    # --- MEMORY CLEANUP ---
+    # Clear the models from memory so the GPU/RAM doesn't crash on the next loop
+    del model
+    del tokenizer
+    del embedding_function
+    gc.collect()
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()
+
+    # Return the 4 variables exactly as automatedtester.py expects them
+    return final_response, nli_confidence, verdict, top_source
 
 if __name__ == "__main__":
-    query = input("Enter query: ")
-    run_hybrid_audit(query)
+    test_query = input("Enter a legal query to test LexiGuard: ")
+    ans, conf, verd, src = run_lexiguard_pipeline(test_query)
+    print("\n==================================================")
+    print("      LEXIGUARD HYBRID AUDIT REPORT      ")
+    print("==================================================\n")
+    print(ans)
+    print("\n--------------------------------------------------")
+    print(f"VERDICT: {verd.upper()} | GUARDRAIL CONFIDENCE: {conf}% | SOURCE: {src}")
+    print("--------------------------------------------------")

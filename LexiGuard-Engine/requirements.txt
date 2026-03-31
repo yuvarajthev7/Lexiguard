@@ -1,0 +1,13 @@
+torch
+transformers
+langchain
+langchain-chroma
+langchain-huggingface
+langchain-ollama
+langchain-community
+chromadb
+sentence-transformers
+flashrank
+pandas
+tqdm
+streamlit
