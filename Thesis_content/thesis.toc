@@ -1,0 +1,183 @@
+\acswitchoff 
+\contentsline {chapter}{Executive Summary}{ii}{}%
+\contentsline {chapter}{List of Tables}{iii}{}%
+\contentsline {chapter}{List of Figures}{iv}{}%
+\contentsline {chapter}{List of Abbreviations}{v}{}%
+\contentsline {chapter}{Symbols and Notations}{1}{}%
+\contentsline {chapter}{\numberline {1}\MakeUppercase []{Introduction}}{2}{}%
+\contentsline {section}{\numberline {1.1}Background}{2}{}%
+\contentsline {subsection}{\numberline {1.1.1}Overview of the Problem Domain}{2}{}%
+\contentsline {paragraph}{}{2}{}%
+\contentsline {paragraph}{}{2}{}%
+\contentsline {subsection}{\numberline {1.1.2}Current Systems or Existing Solutions}{2}{}%
+\contentsline {paragraph}{}{2}{}%
+\contentsline {subsection}{\numberline {1.1.3}Limitations of Existing Systems}{3}{}%
+\contentsline {paragraph}{}{3}{}%
+\contentsline {paragraph}{}{3}{}%
+\contentsline {paragraph}{}{3}{}%
+\contentsline {paragraph}{}{3}{}%
+\contentsline {subsection}{\numberline {1.1.4}Relevant Technologies and Concepts}{3}{}%
+\contentsline {paragraph}{}{3}{}%
+\contentsline {subsection}{\numberline {1.1.5}Theoretical Foundations}{4}{}%
+\contentsline {paragraph}{}{4}{}%
+\contentsline {subsection}{\numberline {1.1.6}Need for the Proposed System}{5}{}%
+\contentsline {paragraph}{}{5}{}%
+\contentsline {section}{\numberline {1.2}Motivation}{5}{}%
+\contentsline {paragraph}{}{5}{}%
+\contentsline {section}{\numberline {1.3}Scope of the Project}{6}{}%
+\contentsline {paragraph}{}{6}{}%
+\contentsline {paragraph}{\textbf {Functional Scope:}}{6}{}%
+\contentsline {paragraph}{\textbf {Non-Functional Scope:}}{6}{}%
+\contentsline {paragraph}{\textbf {Technical Scope:}}{6}{}%
+\contentsline {paragraph}{\textbf {Project Boundaries:}}{6}{}%
+\contentsline {chapter}{\numberline {2}\MakeUppercase []{Project Description and Goals}}{7}{}%
+\contentsline {section}{\numberline {2.1}Literature Review}{7}{}%
+\contentsline {paragraph}{}{7}{}%
+\contentsline {subsection}{\numberline {2.1.1}How retrieval augmented architectures have changed over time}{7}{}%
+\contentsline {paragraph}{}{7}{}%
+\contentsline {paragraph}{}{7}{}%
+\contentsline {subsection}{\numberline {2.1.2}Legal Field Specific Uses}{8}{}%
+\contentsline {paragraph}{}{8}{}%
+\contentsline {subsection}{\numberline {2.1.3}Improvements in how information is found}{9}{}%
+\contentsline {paragraph}{}{9}{}%
+\contentsline {subsection}{\numberline {2.1.4}Fact Checking Real World Use}{9}{}%
+\contentsline {paragraph}{}{9}{}%
+\contentsline {section}{\numberline {2.2}Research Gap}{10}{}%
+\contentsline {paragraph}{}{10}{}%
+\contentsline {section}{\numberline {2.3}Objectives}{11}{}%
+\contentsline {paragraph}{}{11}{}%
+\contentsline {section}{\numberline {2.4}Problem Statement}{11}{}%
+\contentsline {paragraph}{}{11}{}%
+\contentsline {section}{\numberline {2.5}Project Plan}{12}{}%
+\contentsline {paragraph}{}{12}{}%
+\contentsline {paragraph}{}{12}{}%
+\contentsline {paragraph}{}{12}{}%
+\contentsline {paragraph}{}{12}{}%
+\contentsline {chapter}{\numberline {3}\MakeUppercase []{Technical Specification}}{14}{}%
+\contentsline {section}{\numberline {3.1}Requirements}{14}{}%
+\contentsline {subsection}{\numberline {3.1.1}Functional Requirements}{14}{}%
+\contentsline {subsection}{\numberline {3.1.2}Non-Functional Requirements}{15}{}%
+\contentsline {section}{\numberline {3.2}Feasibility Study}{16}{}%
+\contentsline {paragraph}{}{16}{}%
+\contentsline {subsection}{\numberline {3.2.1}Technical Feasibility}{16}{}%
+\contentsline {paragraph}{}{16}{}%
+\contentsline {paragraph}{}{16}{}%
+\contentsline {paragraph}{}{16}{}%
+\contentsline {subsection}{\numberline {3.2.2}Economic Feasibility}{16}{}%
+\contentsline {paragraph}{}{16}{}%
+\contentsline {paragraph}{}{17}{}%
+\contentsline {subsection}{\numberline {3.2.3}Social and Legal Feasibility}{17}{}%
+\contentsline {paragraph}{}{17}{}%
+\contentsline {paragraph}{}{17}{}%
+\contentsline {section}{\numberline {3.3}System Specification}{17}{}%
+\contentsline {subsection}{\numberline {3.3.1}Hardware Specification}{17}{}%
+\contentsline {subsection}{\numberline {3.3.2}Software Specification}{17}{}%
+\contentsline {chapter}{\numberline {4}\MakeUppercase []{System Design}}{19}{}%
+\contentsline {section}{\numberline {4.1}System Architecture}{19}{}%
+\contentsline {paragraph}{}{19}{}%
+\contentsline {subsection}{\numberline {4.1.1}Ingestion and Data Storage}{19}{}%
+\contentsline {paragraph}{}{19}{}%
+\contentsline {paragraph}{}{19}{}%
+\contentsline {subsection}{\numberline {4.1.2}Hybrid Retrieval Layer}{19}{}%
+\contentsline {paragraph}{}{19}{}%
+\contentsline {paragraph}{}{19}{}%
+\contentsline {subsection}{\numberline {4.1.3}Reasoning and Verification Layer}{20}{}%
+\contentsline {paragraph}{}{20}{}%
+\contentsline {paragraph}{}{20}{}%
+\contentsline {subsection}{\numberline {4.1.4}Evaluation and Interface Layer}{20}{}%
+\contentsline {paragraph}{}{20}{}%
+\contentsline {paragraph}{}{20}{}%
+\contentsline {section}{\numberline {4.2}Detailed Design}{21}{}%
+\contentsline {subsection}{\numberline {4.2.1}Data Flow Diagram}{21}{}%
+\contentsline {paragraph}{}{21}{}%
+\contentsline {paragraph}{}{21}{}%
+\contentsline {paragraph}{}{21}{}%
+\contentsline {paragraph}{}{22}{}%
+\contentsline {paragraph}{}{22}{}%
+\contentsline {subsection}{\numberline {4.2.2}Class Diagram}{22}{}%
+\contentsline {paragraph}{}{22}{}%
+\contentsline {paragraph}{}{23}{}%
+\contentsline {paragraph}{}{23}{}%
+\contentsline {paragraph}{}{23}{}%
+\contentsline {paragraph}{}{23}{}%
+\contentsline {paragraph}{}{23}{}%
+\contentsline {paragraph}{}{23}{}%
+\contentsline {chapter}{\numberline {5}\MakeUppercase []{Methodology and Testing}}{25}{}%
+\contentsline {section}{\numberline {5.1}Methodology and Testing}{25}{}%
+\contentsline {subsection}{\numberline {5.1.1}Testing Methodology}{25}{}%
+\contentsline {paragraph}{}{25}{}%
+\contentsline {subsection}{\numberline {5.1.2}Dataset Description}{25}{}%
+\contentsline {paragraph}{}{25}{}%
+\contentsline {subsection}{\numberline {5.1.3}Evaluation Metrics}{26}{}%
+\contentsline {paragraph}{}{26}{}%
+\contentsline {subsection}{\numberline {5.1.4}Experimental Setup}{26}{}%
+\contentsline {paragraph}{}{26}{}%
+\contentsline {paragraph}{}{27}{}%
+\contentsline {subsection}{\numberline {5.1.5}Testing Procedure}{27}{}%
+\contentsline {paragraph}{}{27}{}%
+\contentsline {paragraph}{}{27}{}%
+\contentsline {chapter}{\numberline {6}\MakeUppercase []{Project Implementation}}{28}{}%
+\contentsline {section}{\numberline {6.1}System Overview}{28}{}%
+\contentsline {paragraph}{}{28}{}%
+\contentsline {paragraph}{}{28}{}%
+\contentsline {section}{\numberline {6.2}Implementation of Core Modules}{28}{}%
+\contentsline {paragraph}{}{28}{}%
+\contentsline {subsection}{\numberline {6.2.1}Ingestion and Hybrid Retrieval Module}{28}{}%
+\contentsline {paragraph}{}{28}{}%
+\contentsline {paragraph}{\textbf {Dense Vector Retrieval:}}{29}{}%
+\contentsline {paragraph}{\textbf {Sparse Retrieval (\ac {bm25}):}}{29}{}%
+\contentsline {paragraph}{}{29}{}%
+\contentsline {paragraph}{}{29}{}%
+\contentsline {paragraph}{Mathematical Formulation of Hybrid Retrieval}{29}{}%
+\contentsline {paragraph}{}{29}{}%
+\contentsline {paragraph}{}{30}{}%
+\contentsline {paragraph}{}{30}{}%
+\contentsline {subsection}{\numberline {6.2.2}Optimization and Reranking Module}{30}{}%
+\contentsline {paragraph}{}{30}{}%
+\contentsline {subsection}{\numberline {6.2.3}Generative Reasoning and Verification Module}{30}{}%
+\contentsline {paragraph}{}{30}{}%
+\contentsline {paragraph}{NLI Guardrail Confidence Scoring}{30}{}%
+\contentsline {paragraph}{}{31}{}%
+\contentsline {subsection}{\numberline {6.2.4}User Interface Module}{31}{}%
+\contentsline {paragraph}{}{31}{}%
+\contentsline {section}{\numberline {6.3}Tools and Technologies Used}{31}{}%
+\contentsline {paragraph}{}{31}{}%
+\contentsline {section}{\numberline {6.4}Challenges and Solutions}{31}{}%
+\contentsline {paragraph}{}{31}{}%
+\contentsline {subsection}{\numberline {6.4.1}Hardware Limitations and Memory Constraints}{32}{}%
+\contentsline {paragraph}{\textbf {Challenge:}}{32}{}%
+\contentsline {paragraph}{\textbf {Solution:}}{32}{}%
+\contentsline {subsection}{\numberline {6.4.2}Loss of Alphanumeric Precision in Legal Retrieval}{32}{}%
+\contentsline {paragraph}{\textbf {Challenge:}}{32}{}%
+\contentsline {paragraph}{\textbf {Solution:}}{32}{}%
+\contentsline {subsection}{\numberline {6.4.3}Generative Hallucinations and Factual Drift}{32}{}%
+\contentsline {paragraph}{\textbf {Challenge:}}{32}{}%
+\contentsline {paragraph}{\textbf {Solution:}}{33}{}%
+\contentsline {subsection}{\numberline {6.4.4}Version Control with Large Model Binaries}{33}{}%
+\contentsline {paragraph}{\textbf {Challenge:}}{33}{}%
+\contentsline {paragraph}{\textbf {Solution:}}{33}{}%
+\contentsline {chapter}{\numberline {7}\MakeUppercase []{Results and Discussion}}{34}{}%
+\contentsline {section}{\numberline {7.1}Results}{34}{}%
+\contentsline {subsection}{\numberline {7.1.1}Command-Line Based Results}{34}{}%
+\contentsline {subsection}{\numberline {7.1.2}Web Interface Results}{37}{}%
+\contentsline {paragraph}{}{37}{}%
+\contentsline {paragraph}{}{38}{}%
+\contentsline {subsection}{\numberline {7.1.3}Performance Evaluation}{38}{}%
+\contentsline {paragraph}{}{38}{}%
+\contentsline {paragraph}{}{39}{}%
+\contentsline {section}{\numberline {7.2}Discussion}{39}{}%
+\contentsline {paragraph}{}{39}{}%
+\contentsline {paragraph}{}{39}{}%
+\contentsline {paragraph}{}{40}{}%
+\contentsline {section}{\numberline {7.3}Future Work}{40}{}%
+\contentsline {paragraph}{}{40}{}%
+\contentsline {chapter}{\numberline {8}\MakeUppercase []{Conclusion and Further Enhancements}}{42}{}%
+\contentsline {section}{\numberline {8.1}Conclusion}{42}{}%
+\contentsline {paragraph}{}{42}{}%
+\contentsline {paragraph}{}{42}{}%
+\contentsline {paragraph}{}{42}{}%
+\contentsline {paragraph}{}{42}{}%
+\contentsline {paragraph}{}{43}{}%
+\contentsline {section}{\numberline {8.2}Further Enhancements}{43}{}%
+\contentsline {paragraph}{}{43}{}%
+\contentsline {chapter}{APPENDIX A: SOURCE CODE}{47}{}%

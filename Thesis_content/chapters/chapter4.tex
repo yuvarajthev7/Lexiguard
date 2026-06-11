@@ -1,0 +1,102 @@
+\chapter{\MakeUppercase{System Design}}
+
+\section{System Architecture}
+
+\paragraph{}
+Most of LexiGuard takes shape through loose connections between pieces. One section might pull in information while another digs up what's needed, then passes it along. When tasks split off this way, swapping out a piece feels lighter - say, sliding in a new analysis tool or reshaping how bits are grouped. Changes stick where they belong instead of spilling across every stage.
+
+\subsection{Ingestion and Data Storage}
+
+\paragraph{}
+First up, legal papers enter through the ingestion stage. Afterwards, PyMuPDF pulls out text from both PDFs and DOCX files without messing up how things were laid out - headings stay put, so do smaller sections. Structure remains untouched throughout.
+
+\paragraph{}
+Breaking the document into pieces happens first, splitting it with a tool that handles text step by step. Each piece becomes simpler to manage when searching later on. A local database built with ChromaDB holds these fragments securely. Inside, meanings are saved as vectors alongside unchanged words. That way, full phrases stay intact while concepts remain searchable. Nothing moves outside - all stays within the isolated system at every stage.
+
+\subsection{Hybrid Retrieval Layer}
+
+\paragraph{}
+It first tackles legal questions is by pulling from two methods together. As soon as someone asks something, words get checked directly through \ac{bm25}. At that moment, meaning gets explored using all-MiniLM-L6-v2. Matching terms happen fast, yet deeper sense comes from sentence structure. While one piece hunts keywords, another reads between lines.
+
+\paragraph{}
+Out of two approaches comes a merged list, shaped by \ac{rrf} for fair balance. Following this step, relevance shifts happen when FlashRank steps in, lifting stronger matches higher up. Light on resources, built to run smooth on regular \ac{cpu}s - no extra gear needed. With this flow, exact citations stay visible while broader meaning still counts too.
+
+\subsection{Reasoning and Verification Layer}
+
+\paragraph{}
+Firstly the system selects what to review. This step involves handling and examining data. The selection then is passed into Llama 3, especially the 8-billion-parameter instruct type. This is a compact version of the Llama 3 which runs fully locally using Ollama (owned by Meta). No data is taken from outside sources but rather create its findings just from what it collected earlier.
+
+\paragraph{}
+After completing generating, to ensure correctness, a checker is implemented. This is kind of a small RoBERTa-style model that is properly trained in \ac{nli}. \ac{nli} usually compared every claim to the unchanged original text. Any imperfections, let's say the output does not match its claims, then the system will immediately reject the claim before moving on. This ensures that no irregular details pass through.
+
+\subsection{Evaluation and Interface Layer}
+
+\paragraph{}
+This layer is CLI mostly in the background but a web based Ui done using Streamlit from python, where users can type their queries and fetch their results with certain metrics.
+
+\paragraph{}
+We use metrics like Precision@K and on a \ac{nli}-driven confidence levels to show that the provided result is almost certain. This pipeline, as shown in the layout in the Figure~\ref{fig:system_architecture}, compares the accuracy of each phase with proper legal audits. What happens where matters because precision builds through steps that confirm one another. Structure guides flow, ensuring trust stays built into results.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{images/system_architecture.png}
+\caption{Proposed layered architecture of LexiGuard showing how different components interact}
+\label{fig:system_architecture}
+\end{figure}
+
+
+\section{Detailed Design}
+
+\subsection{Data Flow Diagram}
+
+\paragraph{}
+At first, LexiGuard moves data in stages. Each phase takes unprocessed legal files further along. One after another, steps convert them carefully. What comes out is checked and ready for audits. All of it happens inside a locked-down system. Nothing connects that space to outside networks. The path stays clear, narrow, fixed.
+
+\paragraph{}
+It begins when policy documents and the \ac{dpdp} Act enter the Document Ingestion \& Indexing system - version 2.0. Next, things move in separate directions. One stream saves raw words and file details into an index powered by \ac{bm25} - this becomes D1. Meanwhile, pieces of text, now broken down and turned into vectors, settle into ChromaDB - that's D2. The split happens early, shaping how each part gets used later on.
+
+\paragraph{}
+Once someone sends a request using the interface (Process 1.0), it activates Process 3.0 - Hybrid Retrieval \& Reranking. From there, data streams in from two places: the \ac{bm25} index and the vector store. One holds precise matches, while the other grasps broader context. Because of this pairing, outcomes reflect both keywords and intent. Then, strongest picks move ahead without delay.
+
+\paragraph{}
+Following the selection of relevant materials, the process advances to Process 4.0 Legal Reasoning \& Generation to create a first version of the audit response. After that, Process 5.0 Verification (using \ac{nli}) further verifies that the system is not hallucinating or any mismatches with respect to the original text. After passing all this only then it moves to the next process.
+
+\paragraph{}
+At the end, Process 6.0, when everything is verified and confirmed, arrive at this step where all these results are displayed to the user. With appropriate proofs and backing is all the user needs.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{images/data_flow_diagram.png}
+\caption{Data Flow Diagram of LexiGuard showing document ingestion, retrieval, reasoning, verification, and report generation}
+\label{fig:dfd}
+\end{figure}
+
+\subsection{Class Diagram}
+
+\paragraph{}
+One step at a time, the setup uses separate building blocks - each one managing its own task in the flow. Because they work independently, changes in one area rarely disturb the others. That separation allows upgrades or growth in any piece while leaving everything else running smooth.
+
+\paragraph{}
+Starting things off, the DocumentIngestion class handles early-stage data work. This thing pulls in files using built-in functions that read each document piece by piece. Chunks form when long texts get broken down - each segment sized for easier handling later. One path sends these pieces into ChromaDB; another routes them straight into the \ac{bm25} index. Both storage steps happen without delays during processing.
+
+\paragraph{}
+A tip to get data is through the HybridRetriever class - it uses two different approaches at once. Instead of picking just one particular method, it pulls items by \ac{bm25} score along with vector similarity. Then, a fusion technique called \ac{rrf} mixes these outcomes together. Only after merging does another step adjust rankings - rerank\_flashrank reshuffles everything neatly ahead. Then finally, the refined list moves on.
+
+\paragraph{}
+Audit responses come from the Llama 3 model once the AuditGenerator class has gathered its context. Though built for structure, it pulls only what exists nearby. Each output forms after digesting prior pieces thoroughly. Because retrieval feeds accuracy, timing shifts slightly depending on load. While processing, no extra steps are added beyond evaluation.
+
+\paragraph{}
+When checking consistency, the NLIVerifier steps in like a careful reader. Instead of guessing, it runs its verify\_entailment function to line up the new output against the original passage. From that point, similarity shapes a score - quiet, clear, built on alignment rather than assumptions.
+
+\paragraph{}
+AuditReport holds the outcome once processing ends - inside are the claims made, the conclusion reached, yet a single measure of certainty ties it together.
+
+\paragraph{}
+Working behind the scenes, both InterfaceCLI and InterfaceWeb manage how users interact with software. Though one runs in terminals and the other through browsers, each uses identical methods to process queries. Built on shared logic, they make sure responses stay consistent regardless of access point.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{images/class_diagram.png}
+\caption{Class Diagram of LexiGuard showing relationships between core components}
+\label{fig:class_diagram}
+\end{figure}

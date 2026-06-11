@@ -1,0 +1,136 @@
+\chapter{\MakeUppercase{Project Implementation}}
+
+\section{System Overview}
+\paragraph{}
+LexiGuard does things on its own, no external help is needed once it boots up. Becase of this "no internet", no weak points from far servers or live feeds are ready to compromise or interfere with our processing. Only isolated operation keeps data sealed where it belongs - inside one device. Documents open directly in the program without sending copies anywhere else. Inside stays separate because everything happens right there on screen. Security holds firm simply by doing analysis without detours. What comes in does not go out unless someone moves it manually later.
+\paragraph{}
+Even the system is at its highest load or when handling big documents, it holds put
+together and steady without breaking the very boundary set by the rules or even leaking
+data. This is its strength which comes from withing local boundaries and not taking any external support. Once its done, the local language model displays the results in plain
+summary which anyone (even a non legal expert) can understand.
+
+\section{Implementation of Core Modules}
+
+\paragraph{}
+Parts do work on their own and are connected only when its needed. This modularity and self reliance makes testing one part at a time very easy. We can try new different ways to fetch the data and not breaking anything else surrounding it.
+
+\subsection{Ingestion and Hybrid Retrieval Module}
+
+\paragraph{}
+Lexiguard works because of the data flow in the system, which turns messy legal documents, PDFs, word files etc.. to a proper searchable information. This is its main task.
+
+Out of the box, PyMuPDF which is also known as fitz , handles the text extraction without scrambling all the layout details. Instead of flattening everything into pure chaos, it does hold onto how the content was arranged at first or originally. Sections stay as a whole, more like headings remain steady and rock solid where they belong to. Even the points withing points which are kept under main clauses remain their place. This kind of precision becomes very important when dealing with the contracts or statutes.
+
+Once retrieved, the text is divided using a method called chunking. The candidate for this task is RecursiveCharacterTextSplitter, it breaks things at well known places such as paragraph ends or new lines instead of slicing it by character count. this is a slightly better way to ensure that clauses dont get cut in some parts.
+
+Bigger chunks usually create some noise that breaks the results. But tests showed us otherwise also, smaller ones take away main meaning. So staying in the middle worked better, slight crossing helped to keep things tied without cluttering recall. Accuracy increases when size plus spacing came together.
+
+After breaking it down, one of them saves pieces locally through ChromaDB while another uses a separate path altogether.
+
+\paragraph{\textbf{Dense Vector Retrieval:}}
+From the all-MiniLM-L6-v2 model comes a vector for every piece of text. Because meanings matter more than exact words, matches improve when phrased uniquely.
+
+\paragraph{\textbf{Sparse Retrieval (\ac{bm25}):}}
+While \ac{bm25} handles keyword searches, it shines when spotting precise terms - say, “Section 135” or “Article 21” - that vector systems might overlook. Though good at patterns, those models aren’t perfect for rigid labels.
+
+\paragraph{}
+Putting both techniques together happens through \ac{rrf}, blending outcomes into one ranking. Better performance shows up here compared to running just one at a time - vector search catches general ideas, whereas \ac{bm25} locks onto exact terms.
+
+\paragraph{}
+It maintains precision without sacrificing consistency, yet operates fully offline in a secure personal space. Though built for accuracy, it runs locally where data stays private by design.
+
+\paragraph{Mathematical Formulation of Hybrid Retrieval}
+
+\paragraph{}
+The \ac{bm25} scoring function is used for keyword-based retrieval. For a query $Q$ with terms $q_1, q_2, \ldots, q_n$, the score for a document $D$ is given by:
+
+\begin{equation}
+\text{Score}(D, Q) = \sum_{i=1}^{n} \text{IDF}(q_i) \cdot \frac{f(q_i, D)(k_1 + 1)}{f(q_i, D) + k_1 \left(1 - b + b \cdot \frac{|D|}{\text{avgdl}}\right)}
+\end{equation}
+
+\paragraph{}
+To combine results from both retrieval methods, \ac{rrf} is used:
+
+\begin{equation}
+\mathrm{RRFScore}(d) = \sum_{r \in R} \frac{1}{k + r(d)}
+\end{equation}
+
+\paragraph{}
+This helps balance exact keyword matching with semantic similarity.
+
+\subsection{Optimization and Reranking Module}
+
+\paragraph{}
+Later on came the step of sorting outcomes using FlashRank - this made sure better matches appeared nearer the top. At first there were signs good data got pulled correctly, yet frequently sat too low to matter much.
+
+FlashRank leans on a cross-encoder setup - specifically ms-marco-MultiBERT-L-12 - to match documents against queries with tighter precision. While processing slows slightly, clever optimization keeps it functional even on standard \ac{cpu} hardware. Right away, the boost shows: context handed to the \ac{llm} improves sharply from the first moment.
+
+\subsection{Generative Reasoning and Verification Module}
+Right there on your device, processing happens without sharing anything. A special version of Llama 3 runs inside Ollama to make it go. Nothing gets sent out - your details never leave the machine. Because prompts follow a clear shape, results stay steady. That predictability? Legal issues are handled best using this method. The answers are usually written in steps as far as possible. Once those steps have been provided, then they will list what is important. Inspecting each and every source, it shows that items often follow similar structure. Hence clarity is often preffered here and not speed mostly.
+
+\paragraph{}
+It is much easier to spot things fast and thereby weakening the statement before it even spreads. Same thing with privacy also, when it is held close, silently keeps still holding up.
+
+\paragraph{NLI Guardrail Confidence Scoring}
+
+\paragraph{}
+If the threshold, \ac{nli} score is less that 0.75, then it is not reliable. The system shows this clearly during the output as well.
+
+\subsection{User Interface Module}
+\paragraph{}
+No heavy comprehensive UI is used for the User Interface section. Complex Ui requires its own processing which is not feasible for this project. Since we are doing the entire project in python, I used a package called Streamlit which is a compact UI for displaying results like the one we provide. It is fully written in python and is fully offline.
+
+Users can upload their company documents to check whether they meet standards or not. After uploading, it does the same checking as it does with legal queries but now individually throughtout the document. When the scores are showed results feel more trustworthy. Confidence becomes easier to judge when backed by time and scoring.
+
+Since the entire UI is written in python using streamlit package, it doesnt need an internet connection.
+
+\section{Tools and Technologies Used}
+
+\paragraph{}
+This project is built using open source tools:
+
+\begin{itemize}
+    \item \textbf{Programming Language:} Python 3.11
+    \item \textbf{Generative Model:} Llama 3 (8B) via Ollama
+    \item \textbf{Frameworks:} PyTorch, HuggingFace Transformers, Sentence-Transformers
+    \item \textbf{Retrieval Stack:} LangChain, ChromaDB, \ac{bm25} (rank-bm25), FlashRank
+    \item \textbf{Document Processing:} PyMuPDF, Pandas
+    \item \textbf{Frontend:} Streamlit
+    \item \textbf{Hardware:} AMD Ryzen 7 5800U, 16GB RAM, Linux/WSL setup
+\end{itemize}
+
+\section{Challenges and Solutions}
+
+\paragraph{}
+The development of LexiGuard was a series of trial and error, with the slow pace of technological development being slowed down by difficult bugs which had to be solved by creative solutions being implemented on the spot. In case something failed, a custom-made repair kept things together so that it is precise and isolated to be audited by the law.
+
+\subsection{Hardware Limitations and Memory Constraints}
+
+\paragraph{\textbf{Challenge:}}
+When multiple large models were initially run they began to create memory issues rapidly. The model consisted of an embedding model, a reranker, and the main \ac{llm} - all of which require resources. Ordinary computers, which do not have powerful \ac{gpu}s, craked during stress. It began to be unstable as the hardware was simply not adequate to handle it all at the same time.
+
+\paragraph{\textbf{Solution:}}
+Dealing with this required rearranging to only use the \ac{cpu}. With the assistance of lighter models - perhaps GGUF through Ollama - the memory requirements have been reduced drastically, and speed has remained usable. However stability was enhanced when stricter control of memory was implemented, particularly when audits were conducted over a long period.
+\subsection{Loss of Alphanumeric Precision in Legal Retrieval}
+
+\paragraph{\textbf{Challenge:}}
+Half-way into document-pulling, a hitch arose, it wasn’t possible to get by only on the dense vectors. They were fairly proficient with general intent, but specific references like:”Section 8(1)” occasionally eluded them, but such details are crucial in legal work.
+
+\paragraph{\textbf{Solution:}}
+Instead of picking one particular method, both \ac{bm25} and dense retrieval was used. Since they work on keyword based results they find the exact legal match. Along with this Vectors are used to catch their deeper meaning as well. Both of them work together to provide better outputs when fetching the data.
+
+\subsection{Generative Hallucinations and Factual Drift}
+
+\paragraph{\textbf{Challenge:}}
+Suddenly confidence scores started to increase during testing. These showed up without appropriate proofs to back them up. They sometimes changed their meaning entirely or just made up their own legal terms.
+
+\paragraph{\textbf{Solution:}}
+\ac{nli} was introduced to fix this very problem. It uses a nli-distilroberta-base to test every single answer against the real evidence retrieved before. It doesn't guess but rather acts as a filter to verify whether the claim is exactly as the original or not.
+
+\subsection{Version Control with Large Model Binaries}
+
+\paragraph{\textbf{Challenge:}}
+For semantic meanings, we used vector dbs, which if synced to tools like Github, often slows down pushes and delay or interupt our workflow.
+
+\paragraph{\textbf{Solution:}}
+Most of the time things move faster these days after ignoring large model files through .gitignore. These chunks now avoid the central repository completely. Rather, they rest on personal drives, managed apart from usual tracking. Inside the project directory, scripts remain neat and clear. Heavy objects keep moving outside, never losing speed. Version control holds just enough - nothing extra slips in.

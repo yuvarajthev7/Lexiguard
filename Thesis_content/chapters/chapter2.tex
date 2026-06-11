@@ -1,0 +1,167 @@
+\chapter{\MakeUppercase{Project Description and Goals}}
+\section{Literature Review}
+
+\paragraph{}
+Now imagine pulling live facts into a smart text generator on the fly - that is what happens when outside databases join forces with big language engines \citep{lewis2020rag}. Instead of relying only on old snapshots of data, these systems reach out mid-task to grab fresh context right when needed. Lately, clever tweaks have shaped this idea for law-heavy areas, blending fixed rules with flexible lookups. Some newer setups even shift internal settings depending on the task, fine-tuning how they handle government guidelines or contract details. Each step adapts, quietly adjusting behind the scenes while staying grounded in real-world policies.
+
+\subsection{How retrieval augmented architectures have changed over time}
+
+\paragraph{}
+Right off the bat, REALM \citep{guu2020realm} set things in motion by blending retrieval with text creation using hidden knowledge links. Not long after, \ac{fid} \citep{izacard-grave-2021-leveraging} took it further - handling several fetched texts directly inside the decoder improved how evidence got pieced together. Still, timing trips up large models; new data shows they stumble when fresh facts clash with what they already stored internally \citep{mallen-etal-2023-trust}.
+
+\paragraph{}
+Instead of sticking to one static fetch, \ac{rag} systems like Active Retrieval-Augmented Generation \citep{jiang-etal-2023-active} grab info as they go. High-speed techniques along with models retrieving within context do handle vast amounts - trillions of tokens \citep{pmlr-v162-borgeaud22a, ram2023scaling} - but chew through computing power fast. Distracting details throw big language models off track, even leading to breakdowns in output, recent work from \citet{shi2023relisting} and \citet{yoran2023making} shows clearly, later summarized by \citet{gao2024rag}.
+
+\subsection{Legal Field Specific Uses}
+
+\paragraph{}
+In the vast majority of occasions, precision is the most important thing where laws intersect with programming. Studies have
+find specific systems - Legal-BERT \citep{chalkidis-etal-2020-legal} was included - processes legal.
+better terms and structure than broad. Such development is based on decades of scholarly research.
+attempting to quantify courtroom trends with figures \citep{katz2017predicting, bommarito2021measuring}.
+The modern tools now are capable of automatic verifying rules, one of them being Claudette.
+User agreements and scanning should be considered as shady areas, and \citet{contissa2018claudette} points that out.
+to comply with the requirements of GDPR \citep{sileo2019mining}. Nevertheless, common \acp{llm} and more.
+lack in the way of being able to really study legal texts or make sound conclusions.
+from them \citep{zhong2020jec}. Open options such as ChatLaw \citep{cui2023chatlaw}
+along with wide-ranging informational collections such as the Pile of Law \citep{henderson2022foundations} have created.
+entry easier though. However, there is still concern as to whether it is appropriate to leave machines to make legal.
+conclusions and fears about their internal mechanics are still there \citep{hou2024hallucinate}.
+Financial domains are more inclined towards \ac{rag} in handling difficult paperwork based on rules.
+reports \citep{malali2025role}, indicate only where this approach is the most suitable with strict structures.
+Based on what researchers have discovered, \acp{llm} might be a good text writer, but putting.
+them into practice within law-related areas brings many difficulties - on both technical
+and moral sides. There is one point stressed in many papers: general \ac{ai} tools developed to perform general tasks.
+unless modified judiciously won’t suit law requirements. Accuracy becomes important, as well as
+operating within highly controlled environments. Techniques like the combination of search techniques.
+or through reasoning-based inspections display something silent and solid - is right and grounded.
+in facts somber weighs much heavier than sounding smooth.
+There is one thing that is prominent in the current studies. Serious computing is required in heavy-duty models.
+muscle, but acts like the \ac{dpdp} Act,
+2023 push hard for locked-down data spaces. Weaving \ac{rag} installations to the clouds.
+are easily expanded in harmony with demand - yet they leave doors open to leaks and lawlessness.
+moments. What enhances performance may only come to the rescue of the privacy requirements. Right now, better
+methodologies of model reduction and local computation advances enable solid performance.
+directly out of standard devices. Due to that change, privacy has to be built into systems since.
+the beginning becomes a necessity - it becomes necessary unobtrusively.
+Most studies actually show that stacking is better choice. Rather than having just an solution, using combinations like hybrid search to discover exact answers; then changing order of search findings to improve how relevant they are and doing logic tests that help lower the number of mistakes in output, these combinations seem more solid.For instance, LexiGuard uses these ideas, and some careful changes can make it handle the data security and speed but there is no need for difficult setup. Still, at end, this method seems appropriate—AI needs to support the lawyers but not to replace them. A stable tool can help manage difficult rules but ultimately people must decide things.
+
+\subsection{Improvements in how information is found}
+
+\paragraph{}
+Word matches or meaning-based search - these are the two methods of finding info predominantly.
+Best bet to identify the same terms? It is \ac{bm25} \citep{robertson2009probabilistic}. On the other hand, \ac{dpr} \citep{karpukhin-etal-2020-dense} mines.
+can be put in context with paired encoders, but will stutter with the unknown.
+subjects and no previous specimens \citep{thakur2021beir}.
+One method to bridge the gap is hybrid retrieval, which combines sparse models like.
+Dense ones in SPLADE \citep{formal2021splade} with more powerful recall \citep{luan2021sparse}.
+Better is a second step in which systems implement FlashRank-like reranking.
+to reorganize outcomes and widen searches to expose crucial evidence in the future.
+There are others that modify the occurrence of matching in the end, such as ColBERTv2 \citep{santhanam-etal-2022-colbertv2}
+does, but not the others, which train the two components jointly, like RocketQAv2 \citep{qu-etal-2021-rocketqa}
+enhances performance in various jobs \citep{wang2023devil}.
+
+\subsection{Fact Checking Real World Use}
+
+\paragraph{}
+Machines tend to fabricate things when answering questions. These made-up responses
+sound like but erroneous. In any work involving the law that may lead to such an error.
+serious problems. Malfunctioning training data connections contribute \citep{dziri-etal-2022-origin}. Retrieval
+mistakes feed as well.
+Due to these risks, the current configurations involve \ac{nli} to determine whether claims are equal to the.
+evidence they pull. FEVER \citep{thorne-etal-2018-fever}, ContractNLI \citep{koreeda2021contract},
+and True Teacher \citep{honovich-etal-2022-true} impose strict guidelines to judge.
+when a statement is really a consequence of its original. Using more recent methods such as FactScore.
+The evaluation of the accuracy of facts in long outputs has been entered by \citet{min-etal-2023-factscore} into the scene.
+become much more detailed.
+Concerns about data security are driving more workloads to the local devices these days. When
+Running \ac{rag} on edge systems that store and process concurrently, tight efficiency is made.
+key \citep{qin2024robust, wu2023privacy}. Techniques such as reducing number precision - using
+assistance with such tools as GPTQ \citep{frantar2023gptq} or SmoothQuant \citep{xiao2023smoothquant} - assist. There are more smart ways of managing memory such as methods called PagedAttention \citep{kwon2023vllm}
+and FlexGen \citep{sheng2023flexgen}. They collectively made large models run quick.
+even on ordinary equipment. Without performance is lost, privacy remains intact.
+
+\section{Research Gap}
+
+\paragraph{}
+Nowadays, the Legal AI is rapidly evolving - but the transition between concept and practice in the courtroom.
+use is fraught with hardships. Errors can still occur even when the data is continuously updated and the volumes of data are increased.
+nevertheless, they still appear when precision is the key. One of the fundamental issues lurks behind the way of documents.
+find dense: \ac{dpr} is good at capturing the broad meaning of queries, but fails at others.
+minute details such as numbers and letters crucial in law. Take privacy - a system may intercept its.
+general notion, and then do not attend to precise provisions such as “Section 8(1) to a significant law.
+There in the open air, kept miles away in your office, files are at risk any time they are moved.
+across networks. That fall might shatter sacred trust between lawyer and client, exposing.
+from door to penalties upon the laws such as \ac{dpdp} knocking. Though words may sound daggers.
+and real, constructed by intelligent new machines, there is nothing in it that verifies whether any of
+it corresponds to actual facts. A glitch is concealed in these systems, made up cases,
+counterfeit decisions - which are not immediately apparent. You never can tell what may come round,
+fished up out of the air but definite. Now it is actually expensive to run state-of-the-art \ac{ai} models.
+too expensive to most companies - primarily due to the fact that they require rare hardware and enormous.
+calculating muscle to predict. Due to this pressure, researchers are.
+straining to create something new: a narrow confined instrument called LexiGuard.
+that puts privacy in the limelight. This arrangement must penetrate the intricate legal issues.
+through a combination of search techniques, isolating sensitive information by lockdown with isolated processing, then
+double-checking claims using logic-aware language checks called \ac{nli} layers. Pulling it
+not on top of ultra-expensive business technology stacks? That is the puzzle that really remains.
+between the current artificial intelligence and the practical use in the courtroom.
+
+\section{Objectives}
+
+\paragraph{}
+he main objectives of this project are as follows:
+\begin{enumerate}
+\item To come up with hybrid retrieval system that integrates \ac{bm25}-based keyword matching.
+with sparse vector search (ChromaDB) such that inex worlds as well as exact legal references are searched.
+semantic meaning can be represented.
+\item To create a legal audit system that fully operates in an air-gapped environment.
+with local \acp{llm}, making sure that the localization of data compliance requirements are met.
+the \ac{dpdp}.
+\item To add a verification level with \ac{nli}, such that generated outputs are.
+hallucinations and checked against source documents can be minimized.
+\item In order to introduce the concept of \ac{cpu}-based reranking (FlashRank), al-
+reducing it to operate effectively on standard equipment, without relying on.
+\acp{gpu}.
+\end{enumerate}
+
+\section{Problem Statement}
+
+\paragraph{}
+Indian companies that venture into the world of \ac{ai} to perform legal duties are yet to sail without a hitch. Speed
+boosts? Sure, they happen. But what they really get stuck on is down at a lower level - keeping info
+private. Tossing confidential details Since laws like the \ac{dpdp} were hard line, the lines were drawn.
+to the external systems is more like gambling than it is strategy. One trusts, one trusts, one trusts, And trusts are fast gone by that line blurs. Funny enough those exotic \ac{rag} systems often collapse subject to high pressure. Most of them do well until a very precise statute shows up. When details are important, gaps become really quick.
+Incorrect references pose as glitches. Occasionally the model invents entire passages,
+cold. That kind of error? Unacceptable here. Rather than depend on outside tools,
+I started to think about whether it could be better to keep things in my own set-up. Inside
+meaning all in a single device. When the software is locally deployed and the information.
+remains, worries fade away, many. What I seek is something which works without.
+internet, is law-abiding, but does not come up with false specifications of laws.
+
+\section{Project Plan}
+
+\paragraph{}
+The project was implemented in three main phases.
+
+\subsection*{Phase 1: Architecture Design and Retrieval Engine Development}
+
+\paragraph{}
+The foundation was formed immediately - organization determined, as well as real circumstances.
+weighed in. Consider more than just one approach when dealing with test policies. Retrieval
+is based on the combination of methods instead of using keywords only. Using vector search
+inside a specially made chain system. One after another, files are added, including PDFs.
+The preservation of the original building was reduced to the ingenious division, which saved the manner.
+things looked. Division was done with thoughtfulness as opposed to rigid.
+copying. The manner in which pieces were divided did not interfere with the way appearance was retained. Careful
+cutting implied visual continuity remained alive all the way through, a hush propelled it along,
+smooth yet exact. All the pieces fell into place, no demonstration.
+
+\subsection*{Phase 2: Sovereign Inference, Optimization, and Verification}
+
+\paragraph{}
+Initially evaluating the responses focused on factual accuracy. A high performing Llama 3 configuration generated replies after FlashRank reordered outputs on standard hardware. Factual verification checked a lightweight DistilRoBERTa model to identify all the inconsistentcies in it's claims. Following a proper assessed response accuracy, factual based grounding, logic, and overall geling of the ideas.
+
+\subsection*{Phase 3: Documentation and Benchmarking}
+
+\paragraph{}
+After that ended, everything spilled into sentences describing its motion. Next came a careful check, linking speed to structure. Halfway into designing the workflow, choices about structure begin to appear. With each move forward, results are watched closely - no waiting until later. These parts connect tightly, moving like a single unit. Clear understanding grows naturally, not stopping for approval. One piece adjusts, then another follows without delay. Things click naturally, never jammed in just to make space. When routines hold firm - that matters most - each move repeated by design. Built so another person can step in without guessing what went where. Progress seems obvious, nothing hidden under layers of confusion. Decisions laid bare one after another, fitting neatly even long afterward. Spreading happens when someone makes it happen, never by accident. Progress keeps going smoothly since everyone can still get in while things are being tried out or actually used.

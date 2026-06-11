@@ -1,0 +1,55 @@
+This is BibTeX, Version 0.99e (TeX Live 2026/Arch Linux)
+Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
+The top-level auxiliary file: thesis.aux
+The style file: apalike.bst
+A level-1 auxiliary file: chapters/chapter1.aux
+A level-1 auxiliary file: chapters/chapter2.aux
+A level-1 auxiliary file: chapters/chapter3.aux
+A level-1 auxiliary file: chapters/chapter4.aux
+A level-1 auxiliary file: chapters/chapter5.aux
+A level-1 auxiliary file: chapters/chapter6.aux
+A level-1 auxiliary file: chapters/chapter7.aux
+A level-1 auxiliary file: chapters/chapter8.aux
+A level-1 auxiliary file: appendix/sourcecode.aux
+Database file #1: references.bib
+You've used 39 entries,
+            1935 wiz_defined-function locations,
+            654 strings with 8172 characters,
+and the built_in function-call counts, 15931 in all, are:
+= -- 1612
+> -- 556
+< -- 50
++ -- 184
+- -- 176
+* -- 1085
+:= -- 2605
+add.period$ -- 118
+call.type$ -- 39
+change.case$ -- 251
+chr.to.int$ -- 39
+cite$ -- 39
+duplicate$ -- 774
+empty$ -- 1233
+format.name$ -- 255
+if$ -- 3362
+int.to.chr$ -- 1
+int.to.str$ -- 0
+missing$ -- 39
+newline$ -- 198
+num.names$ -- 117
+pop$ -- 329
+preamble$ -- 1
+purify$ -- 251
+quote$ -- 0
+skip$ -- 597
+stack$ -- 0
+substring$ -- 998
+swap$ -- 170
+text.length$ -- 13
+text.prefix$ -- 0
+top$ -- 0
+type$ -- 234
+warning$ -- 0
+while$ -- 118
+width$ -- 0
+write$ -- 487

@@ -8,10 +8,10 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 from src.generate_risk import run_lexiguard_pipeline
 
 def autonomous_document_audit(pdf_path, output_csv="audit_report.csv"):
-    print(f"\n📄 Starting Autonomous Audit on: {pdf_path}")
+    print(f"\n Starting Autonomous Audit on: {pdf_path}")
 
     if not os.path.exists(pdf_path):
-        print(f"❌ Error: Could not find {pdf_path}")
+        print(f" Error: Could not find {pdf_path}")
         return
 
     # 1. Load and Slice the Target Document (The Company Policy)
@@ -59,10 +59,10 @@ def autonomous_document_audit(pdf_path, output_csv="audit_report.csv"):
     if len(audit_findings) > 0:
         df = pd.DataFrame(audit_findings)
         df.to_csv(output_csv, index=False)
-        print(f"\n🚨 AUDIT COMPLETE: Found {len(audit_findings)} potential compliance violations!")
-        print(f"📄 Full redlined report saved to: {output_csv}")
+        print(f"\n AUDIT COMPLETE: Found {len(audit_findings)} potential compliance violations!")
+        print(f" Full redlined report saved to: {output_csv}")
     else:
-        print("\n✅ AUDIT COMPLETE: The document appears fully compliant with no major risks found!")
+        print("\n AUDIT COMPLETE: The document appears fully compliant with no major risks found!")
 
 if __name__ == "__main__":
     # Test it out! Just point it to any draft policy PDF you have

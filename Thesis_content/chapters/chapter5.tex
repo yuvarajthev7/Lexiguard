@@ -1,0 +1,70 @@
+\chapter{\MakeUppercase{Methodology and Testing}}
+
+\section{Methodology and Testing}
+\subsection{Testing Methodology}
+\paragraph{}
+Starting off, LexiGuard builds its reasoning through a series of defined stages. Its main job? Holding legal citations correct without fail. At the same time, shielding information remains locked down tight. A person submits a question - that input then moves through layers of checks. Step by step, it shifts form, shaped by verification rules. In the end, what comes out is an examined result, confirmed and traceable.
+
+\begin{itemize}
+
+\item \textbf{Input Query:} \\
+
+\item \textbf{\ac{bm25} Retrieval:} \\
+\item \textbf{Vector Retrieval:} \\
+
+\item \textbf{\ac{rrf} (Reciprocal Rank Fusion):} \\
+
+\item \textbf{Reranking with FlashRank:} \\
+
+\item \textbf{Response Generation (\ac{llm}):} \\
+
+\item \textbf{\ac{nli} Verification:} \\
+
+\end{itemize}
+
+\subsection{Dataset Description}
+
+\paragraph{}
+The Dataset contains many Indian rules and also a company-related files that try to copy what our system will face. Starting from main important ones like the Constitution of India and Companies Act 2013. These are the basic legal corpuses that every single jurisdiction uses. Apart from these, we use the \ac{dpdp} Act, SEBI LODR 2015, \ac{posh} act 2013. \ac{dpdp} Act is an act governing digital and online privacy relted issues faced by a company. we also used SEBI LODR 2015 which governs stocks and financial related issues and \ac{posh} Act 2013 which governs workplace harrassment and bullying (mental health) related issues within employees. Code on Wages 2019 is also used which governs labour laws and issues within the company. To enhance the experience, an untested dataset can also be added (if needed) like a company's internal policy which can included what all rules are there within the company. This judges the ability of the system to compare and contrast private rules with government regulations.
+
+\subsection{Evaluation Metrics}
+
+\paragraph{}
+Many metrics were included to check the performance of the system, like:
+
+\begin{itemize}
+    \item \textbf{Accuracy:} Measures whether the final output is correct altogether.
+    \item \textbf{Precision@K:} Displays the relevancy of the retrieved top-$K$ documents
+    \item \textbf{Recall@K:} Within the top-$K$ retrieved documents, it shows how much were captured that were relevant to us.
+    \item \textbf{NDCG (Normalized Discounted Cumulative Gain):} Shows how well ranking is done
+    \item \textbf{NLI Confidence Score:} A check indicator to verify that how much confident that the output is matching with the original text
+    \item \textbf{Latency:} How much time it took to generate a response
+\end{itemize}
+
+\subsection{Experimental Setup}
+
+\paragraph{}
+All experiments were performed on a local machine with the following configuration:
+
+\begin{itemize}
+    \item \textbf{Processor:} AMD Ryzen 7 5800U
+    \item \textbf{RAM:} 16 GB DDR4
+    \item \textbf{Operating System:} Linux (Arch)
+\end{itemize}
+
+\paragraph{}
+Running cut off from any network helped mirror real security setups, while Ollama managed all \ac{llm} inference right on site. Instead of relying only on keywords, the setup pulled matches through \ac{bm25}, layered with meaning-aware MiniLM vectors. After pulling results, FlashRank reshuffled them for better order, then DistilRoBERTa checked if claims matched evidence using \ac{nli}.
+
+\subsection{Testing Procedure}
+\paragraph{}
+ Checking LexiGuard meant starting with isolated steps so every piece of the local \ac{rag} system could be confirmed inside a closed network. One phase came after another, each relying on what had already been tested before. Picking a dataset happens first, then it gets pulled into it. One feeds into the next without pause. Putting together a legal dataset came first - centered on the \ac{dpdp} Act 2023, along with several corporate policies. Structure remained true to source because PyMuPDF handled the processing.
+\begin{itemize}
+\item \textbf{Proper prompt engineering and generating responses} \\.
+\item \textbf{Comparing all the retrieved documents} \\
+\item \textbf{Reranking the candidates} \\
+\item \textbf{Checking if any made up info is preent or its pure facts} \\
+\item \textbf{Evaluating the performance} \\
+\item \textbf{Iteration and fixes:} \\
+\end{itemize}
+\paragraph{}
+In the Results and Discussion part, you will find the accuracy scores showed beside the comparison charts. Details are clearly shown there, which were also connected closely to how each of the test were performed. Most importantly full breakdowns which were tied directly to the numbers did matter the most.

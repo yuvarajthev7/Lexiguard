@@ -27,13 +27,13 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 # --- HEADER ---
-st.title("⚖️ LexiGuard Corporate Dashboard")
+st.title("LexiGuard Dashboard")
 st.markdown("**Offline AI/ML Legal Audit Engine** | *Powered by Llama-3 & Hybrid RAG*")
 st.markdown("---")
 
 # --- WORKSPACE TABS ---
 # This creates two clickable tabs at the top of your app!
-tab1, tab2 = st.tabs(["💬 Single Query Audit", "📄 Autonomous Document Audit"])
+tab1, tab2 = st.tabs(["-> Single Query Audit", "-> Autonomous Document Audit"])
 
 
 # ==========================================
@@ -47,7 +47,7 @@ with tab1:
         placeholder="e.g., Does the Code on Wages prohibit discrimination on the ground of sex in matters of recruitment?"
     )
 
-    if st.button("Run Compliance Audit 🚀", key="chat_btn"):
+    if st.button("Run Compliance Audit", key="chat_btn"):
         if not query.strip():
             st.warning("Please enter a query first!")
         else:
@@ -80,9 +80,6 @@ with tab1:
                     st.error(f"Engine Error: {str(e)}")
 
 
-# ==========================================
-# TAB 2: AUTONOMOUS DOCUMENT AUDITOR (DRAG & DROP)
-# ==========================================
 with tab2:
     st.header("Autonomous Contract & Policy Auditor")
     st.markdown("Drag and drop a draft policy or contract. LexiGuard will read it line-by-line and flag any compliance violations.")
@@ -91,17 +88,14 @@ with tab2:
     uploaded_file = st.file_uploader("Upload a PDF Document", type=["pdf"])
 
     if uploaded_file is not None:
-        if st.button("Start Autonomous Audit 🕵️‍♂️", key="doc_btn"):
-
-            # Step 1: Save the uploaded file temporarily so PyPDFLoader can read it
+        if st.button("Start Autonomous Audit", key="doc_btn"):
             temp_pdf_path = "temp_uploaded_audit.pdf"
             with open(temp_pdf_path, "wb") as f:
                 f.write(uploaded_file.getbuffer())
 
-            st.info("📄 File accepted! Slicing document into clauses...")
+            st.info("-> File accepted! Slicing document into clauses...")
 
             try:
-                # Step 2: Slice the Document
                 loader = PyPDFLoader(temp_pdf_path)
                 docs = loader.load()
                 text_splitter = RecursiveCharacterTextSplitter(chunk_size=600, chunk_overlap=50)
@@ -142,7 +136,7 @@ with tab2:
                 # Step 5: Display the Final Report
                 st.markdown("---")
                 if len(audit_findings) > 0:
-                    st.error(f"🚨 AUDIT COMPLETE: Found {len(audit_findings)} potential compliance violations!")
+                    st.error(f"-> AUDIT COMPLETE: Found {len(audit_findings)} potential compliance violations!")
 
                     # Convert to pandas dataframe for a beautiful table
                     df_report = pd.DataFrame(audit_findings)
@@ -157,7 +151,7 @@ with tab2:
                         mime='text/csv',
                     )
                 else:
-                    st.success("✅ AUDIT COMPLETE: The document appears fully compliant! No major risks found.")
+                    st.success("-> AUDIT COMPLETE: The document appears fully compliant! No major risks found.")
 
             except Exception as e:
                 st.error(f"Document Processing Error: {str(e)}")

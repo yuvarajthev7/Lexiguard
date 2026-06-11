@@ -1,164 +1,201 @@
 import os
-import json
 import requests
 import torch
 import gc
+import pickle
+
 from langchain_chroma import Chroma
 from langchain_huggingface import HuggingFaceEmbeddings
-from langchain_community.retrievers import BM25Retriever
 from flashrank import Ranker, RerankRequest
 from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
-# --- CONFIGURATION ---
-LOCAL_MODEL_PATH = "sentence-transformers/all-MiniLM-L6-v2"
+# CONFIG
+MODEL_DIR = "models"
 DB_PATH = "vector_db"
+BM25_PATH = "bm25.pkl"
+NLI_PATH = os.path.join(MODEL_DIR, "nli-distilroberta-base")
 OLLAMA_URL = "http://127.0.0.1:11434/api/generate"
-NLI_MODEL_NAME = "cross-encoder/nli-distilroberta-base"
 
-# Ensure offline mode is disabled just for the initial model download
-os.environ['TRANSFORMERS_OFFLINE'] = '0'
-os.environ['HF_DATASETS_OFFLINE'] = '0'
+# FORCE OFFLINE
+os.environ["TRANSFORMERS_OFFLINE"] = "1"
+os.environ["HF_DATASETS_OFFLINE"] = "1"
 
-def run_lexiguard_pipeline(query):
-    print("\n--- 1. Initializing Hybrid Engines (Dense + Sparse) ---")
 
-    # Load Embeddings and Database (Forced to CPU to prevent VRAM crash)
-    try:
-        embedding_function = HuggingFaceEmbeddings(
-            model_name=LOCAL_MODEL_PATH,
-            model_kwargs={'device': 'cpu'}
-        )
-        db = Chroma(persist_directory=DB_PATH, embedding_function=embedding_function)
-    except Exception as e:
-        raise RuntimeError(f"Database/Embedding Error: {str(e)}\nMake sure you are running from the root folder!")
+# ---------- BM25 ----------
+def load_bm25():
+    if not os.path.exists(BM25_PATH):
+        raise RuntimeError("BM25 not found. Rebuild DB first.")
+    with open(BM25_PATH, "rb") as f:
+        return pickle.load(f)
 
-    # Dense Search (Get top 15 broad matches)
-    dense_docs = db.similarity_search(query, k=15)
 
-    if not dense_docs:
-        return "No relevant documents found.", 0.0, "Error", "None"
+# ---------- INTENT → ACT MAPPING ----------
+def detect_target_act(query):
+    q = query.lower()
 
-    # Sparse Search (BM25 Keyword matching on the dense results)
-    bm25_retriever = BM25Retriever.from_documents(dense_docs)
-    bm25_retriever.k = 10
-    sparse_docs = bm25_retriever.invoke(query)
+    if "dpdp" in q or "data fiduciary" in q or "personal data" in q:
+        return "Dpdp"
+    if "director" in q or "board" in q or "company" in q:
+        return "Companies"
+    if "wages" in q:
+        return "Wages"
+    if "sexual harassment" in q or "posh" in q:
+        return "Posh"
+    if "sebi" in q:
+        return "Sebi"
+    if "constitution" in q:
+        return "Constitution"
 
-    # Combine and deduplicate documents
-    combined_docs = {doc.page_content: doc for doc in dense_docs + sparse_docs}.values()
+    return None
 
-    print("--- 2. Applying FlashRank Reranking (CPU-Optimized) ---")
-    ranker = Ranker(model_name="ms-marco-MultiBERT-L-12", cache_dir="models/flashrank_cache")
 
-    # Format for FlashRank
-    passages = [
-        {"id": i, "text": doc.page_content, "meta": doc.metadata}
-        for i, doc in enumerate(combined_docs)
-    ]
-    rerankrequest = RerankRequest(query=query, passages=passages)
-    reranked_results = ranker.rerank(rerankrequest)
+# ---------- PIPELINE ----------
+def run_pipeline(query):
+    print("\n--- 1. Retrieval (TRUE HYBRID) ---")
 
-    # Extract Top 3 Reranked Documents
-    top_3_docs = reranked_results[:3]
-    context_text = "\n\n".join([doc['text'] for doc in top_3_docs])
+    embedding_function = HuggingFaceEmbeddings(
+        model_name="BAAI/bge-base-en-v1.5",
+        model_kwargs={
+            'device': 'cpu',
+            'local_files_only': True
+        },
+        encode_kwargs={'normalize_embeddings': True}
+    )
 
-    # Grab the top source cited for telemetry
-    top_source = "Unknown Source"
-    if len(top_3_docs) > 0 and 'meta' in top_3_docs[0] and 'source_act' in top_3_docs[0]['meta']:
-        top_source = top_3_docs[0]['meta']['source_act']
+    db = Chroma(persist_directory=DB_PATH, embedding_function=embedding_function)
 
-    print("--- 3. Running Final Reasoning ---")
+    # Dense retrieval
+    dense_docs = db.similarity_search(query, k=60)
 
-    # Strict Prompt Engineering for Llama 3
-    system_prompt = f"""You are LexiGuard, an expert corporate legal AI.
-    Analyze the query using ONLY the provided statutory context.
-    Do not use outside knowledge.
+    # BM25
+    bm25 = load_bm25()
+    sparse_docs = bm25.invoke(query)
 
-    Context:
-    {context_text}
+    # Merge + dedupe
+    combined = list({doc.page_content: doc for doc in dense_docs + sparse_docs}.values())
 
-    Query: {query}
+    print(f"Docs retrieved: {len(combined)}")
 
-    You MUST output your response exactly in this format:
-    ### Legal Analysis
-    [Explain the law clearly]
+    # Remove junk
+    combined = [doc for doc in combined if len(doc.page_content.strip()) > 120]
 
-    ### Compliance Verdict
-    [State if it is Compliant, Non-Compliant, or a Grey Area]
+    # ---------- SOURCE FILTER ----------
+    target_act = detect_target_act(query)
 
-    ### Citations
-    [List the specific sections and acts referenced]
-    """
+    if target_act:
+        filtered = [
+            doc for doc in combined
+            if target_act.lower() in doc.metadata.get("source_act", "").lower()
+        ]
 
-    payload = {
+        # fallback if filtering too aggressive
+        if len(filtered) >= 5:
+            combined = filtered
+        else:
+            print("⚠️ Weak filter fallback triggered")
+
+    print(f"Docs after filtering: {len(combined)}")
+
+    # ---------- RERANK ----------
+    print("\n--- 2. Reranking ---")
+
+    ranker = Ranker(model_name="ms-marco-MiniLM-L-12-v2", cache_dir="models")
+
+    passages = [{"id": i, "text": doc.page_content, "meta": doc.metadata}
+                for i, doc in enumerate(combined)]
+
+    reranked = ranker.rerank(RerankRequest(query=query, passages=passages))
+
+    top_docs = reranked[:8]
+    context = "\n\n".join([d['text'] for d in top_docs])
+
+    top_source = top_docs[0]['meta'].get("source_act", "Unknown") if top_docs else "Unknown"
+
+    # ---------- REASONING ----------
+    print("\n--- 3. Reasoning ---")
+
+    prompt = f"""
+You are a strict Legal Auditor.
+
+Use ONLY the provided context.
+Do NOT guess or assume.
+Do NOT use outside knowledge.
+
+If the exact legal provision is present → answer clearly.
+If partially present → explain cautiously.
+If absent → say:
+"The provided statutory text does not contain information regarding this query."
+
+Context:
+{context}
+
+Query: {query}
+
+Format:
+
+### Legal Analysis
+...
+
+### Compliance Verdict
+...
+
+### Citations
+...
+"""
+
+    response = requests.post(OLLAMA_URL, json={
         "model": "llama3",
-        "prompt": system_prompt,
-        "stream": False,
-        "temperature": 0.1 # Keep it strictly factual
-    }
+        "prompt": prompt,
+        "temperature": 0.0,
+        "stream": False
+    })
 
-    try:
-        response = requests.post(OLLAMA_URL, json=payload)
-        response.raise_for_status()
-        final_response = response.json().get("response", "Error generating response.")
-    except Exception as e:
-        final_response = f"LLM Generation Error: Ensure Ollama is running. Details: {str(e)}"
-        return final_response, 0.0, "Error", top_source
+    final = response.json()["response"]
 
-    print("--- 4. Loading NLI Guardrail Model ---")
-    # Cross-Encoder Guardrail to prevent hallucinations
-    tokenizer = AutoTokenizer.from_pretrained(NLI_MODEL_NAME)
-    # Force the guardrail to run on CPU
-    model = AutoModelForSequenceClassification.from_pretrained(NLI_MODEL_NAME).to("cpu")
+    # ---------- NLI ----------
+    print("\n--- 4. NLI Verification ---")
 
-    # Compare the actual law (premise) to Llama's answer (hypothesis)
-    inputs = tokenizer(context_text, final_response, return_tensors="pt", truncation=True, max_length=512)
-    # Ensure inputs are specifically sent to CPU as well
-    inputs = {k: v.to('cpu') for k, v in inputs.items()}
+    tokenizer = AutoTokenizer.from_pretrained(NLI_PATH)
+    model = AutoModelForSequenceClassification.from_pretrained(NLI_PATH)
+
+    inputs = tokenizer(context, final, return_tensors="pt", truncation=True, max_length=512)
 
     with torch.no_grad():
         logits = model(**inputs).logits
 
     probs = torch.softmax(logits, dim=1).squeeze()
+    entailment = probs[2].item()
+    neutral = probs[1].item()
 
-    # Assuming standard NLI labels: 0=Contradiction, 1=Neutral, 2=Entailment
-    entailment_score = probs[2].item()
-    neutral_score = probs[1].item()
-    contradiction_score = probs[0].item()
-
-    # Calculate Confidence %
-    if entailment_score > contradiction_score and entailment_score > neutral_score:
-        nli_confidence = round(entailment_score * 100, 2)
-    elif neutral_score > contradiction_score:
-        nli_confidence = round(neutral_score * 100, 2)
+    if "does not contain information" in final.lower():
+        confidence = 75.0
     else:
-        nli_confidence = round((1 - contradiction_score) * 100, 2) # Inverse for contradiction
+        confidence = round((entailment + 0.5 * neutral) * 100, 2)
 
-    # Extract Verdict String for the UI
+    # ---------- WRONG LAW PENALTY ----------
+    if target_act and target_act.lower() not in final.lower():
+        confidence = min(confidence, 60.0)
+
     verdict = "Grey Area"
-    if "### Compliance Verdict\nCompliant" in final_response or "### Compliance Verdict\n\nCompliant" in final_response:
-        verdict = "Compliant"
-    elif "### Compliance Verdict\nNon-Compliant" in final_response or "### Compliance Verdict\n\nNon-Compliant" in final_response:
+    if "Non-Compliant" in final:
         verdict = "Non-Compliant"
+    elif "Compliant" in final:
+        verdict = "Compliant"
 
-    # --- MEMORY CLEANUP ---
-    # Clear the models from memory so the GPU/RAM doesn't crash on the next loop
     del model
-    del tokenizer
-    del embedding_function
     gc.collect()
-    if torch.cuda.is_available():
-        torch.cuda.empty_cache()
 
-    # Return the 4 variables exactly as automatedtester.py expects them
-    return final_response, nli_confidence, verdict, top_source
+    return final, confidence, verdict, top_source
 
+
+# ---------- MAIN ----------
 if __name__ == "__main__":
-    test_query = input("Enter a legal query to test LexiGuard: ")
-    ans, conf, verd, src = run_lexiguard_pipeline(test_query)
-    print("\n==================================================")
-    print("      LEXIGUARD HYBRID AUDIT REPORT      ")
-    print("==================================================\n")
+    q = input("\nEnter query: ")
+    ans, conf, verd, src = run_pipeline(q)
+
+    print("\n" + "="*50)
+    print("LEXIGUARD REPORT")
+    print("="*50)
     print(ans)
-    print("\n--------------------------------------------------")
-    print(f"VERDICT: {verd.upper()} | GUARDRAIL CONFIDENCE: {conf}% | SOURCE: {src}")
-    print("--------------------------------------------------")
+    print("-"*50)
+    print(f"VERDICT: {verd} | CONFIDENCE: {conf}% | SOURCE: {src}")

@@ -1,0 +1,22 @@
+\acswitchoff 
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {4.1}{\ignorespaces Proposed layered architecture of LexiGuard showing how different components interact}}{21}{}%
+\contentsline {figure}{\numberline {4.2}{\ignorespaces Data Flow Diagram of LexiGuard showing document ingestion, retrieval, reasoning, verification, and report generation}}{22}{}%
+\contentsline {figure}{\numberline {4.3}{\ignorespaces Class Diagram of LexiGuard showing relationships between core components}}{24}{}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {7.1}{\ignorespaces Compliance analysis for implied consent clause}}{34}{}%
+\contentsline {figure}{\numberline {7.2}{\ignorespaces Board meeting quorum analysis}}{35}{}%
+\contentsline {figure}{\numberline {7.3}{\ignorespaces Child data protection obligations}}{35}{}%
+\contentsline {figure}{\numberline {7.4}{\ignorespaces IT Act penalty analysis}}{36}{}%
+\contentsline {figure}{\numberline {7.5}{\ignorespaces Wage payment compliance analysis}}{36}{}%
+\contentsline {figure}{\numberline {7.6}{\ignorespaces SEBI disclosure timeline analysis}}{37}{}%
+\contentsline {figure}{\numberline {7.7}{\ignorespaces Streamlit interface showing a non-compliant example}}{37}{}%
+\contentsline {figure}{\numberline {7.8}{\ignorespaces Visualization of audit results (ambiguous compliance case)}}{38}{}%
+\contentsline {figure}{\numberline {7.9}{\ignorespaces Visualization of audit results (compliant case)}}{38}{}%
+\contentsline {figure}{\numberline {7.10}{\ignorespaces Graphical comparison of retrieval methods based on Precision, Recall, and Accuracy}}{39}{}%
+\addvspace {10\p@ }

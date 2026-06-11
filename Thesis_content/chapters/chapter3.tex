@@ -1,0 +1,119 @@
+\chapter{\MakeUppercase{Technical Specification}}
+
+\section{Requirements}
+
+\subsection{Functional Requirements}
+\begin{itemize}
+
+  \item \textbf{FR-1: Hybrid Retrieval Engine} \\
+  Implement dual-stream retrieval using BM25 (sparse) and ChromaDB (dense) to capture both exact statutory citations (e.g., ``Section 8'') and semantic context.
+
+  \item \textbf{FR-2: Sovereign Document Ingestion} \\
+  Extract text from \ac{dpdp} PDFs and legacy corporate policies using PyMuPDF while preserving hierarchical metadata (section, clause, page) and structural integrity.
+
+  \item \textbf{FR-3: CPU-Optimized Reranking} \\
+  Using a CPU optimized technique to merge Flashrank and rerank all the top-k retrieved candidates using a distilled crossencoder.
+
+  \item \textbf{FR-4: NLI Verification Guardrail} \\
+  An Additional layer which implements a default trust but gotta verify again mechanism using \ac{nli} models like for ex: (DistilRoBERTa) which can calculate entailment scores and flag hallucinated outputs.
+
+  \item \textbf{FR-5: Generative Gap Analysis} \\
+  To compare reasoning between the present statutory requirements and internal policies,we can use a local LLM (Llama 3 via Ollama).
+
+  \item \textbf{FR-6: Automated Citation Extraction} \\
+  Retrieved context must be identified and linked to the exact legal provision along with provided outputs and make sure it can be traced.
+
+  \item \textbf{FR-7: Zero-Data Leakage Architecture} \\
+  Ensure all the processing done happens locally without any external API calls, therby maintaining strict data Sovereignty.
+
+  \item \textbf{FR-8: Structured Audit Reporting} \\
+  Generate compliance report in well known formats (e.g., JSON, Markdown) which highlightes risks, violations, and recommendations by the system.
+
+  \item \textbf{FR-9: Corpus Management} \\
+  Provide provisions to search, update, and delete document embedding in the local vector stored without full reindexing.
+
+  \item \textbf{FR-10: Evaluation Metrics Computation} \\
+  calculate and log metrics like Precision@K, Recall@K, and entailment confidence for performance based monitoring.
+
+  \end{itemize}
+
+\subsection{Non-Functional Requirements}
+\begin{itemize}
+  \item \textbf{NFR-1: Inference Latency} \\
+
+  \item \textbf{NFR-2: Data Sovereignty} \\
+
+  \item \textbf{NFR-3: Memory Efficiency} \\
+
+  \item \textbf{NFR-4: Retrieval Precision} \\
+
+  \item \textbf{NFR-5: Hallucination Mitigation} \\
+
+  \item \textbf{NFR-6: Code Quality} \\
+
+  \item \textbf{NFR-7: Scalability} \\
+
+  \item \textbf{NFR-8: Usability} \\
+
+  \item \textbf{NFR-9: Error Handling} \\
+
+  \end{itemize}
+
+  \section{Feasibility Study}
+
+  \paragraph{}
+Lexiguard should have technical efficiency, social and legal considerations and Economic reliabilty. A system should satisfy all these in order to be actually feasible in a real life scenario and be used by lawyers. To them economic availabilty, social reliabilty and technical Precision is what matters the most. This project delivers all that in a strict system that is air gapped and does not leak data ensuring accuracy as well.
+
+  \subsection{Technical Feasibility}
+
+  \paragraph{}
+  This setup doesnt require top grade hardware, but a normal computer with a gpu. Better results come through smarter structure instead of raw power. Lightweight models take center stage - think Llama 3 (8B Instruct), scaled down, paired with compact options such as DistilRoBERTa.
+
+  \paragraph{}
+  Smooth operation continues across standard hardware thanks to their joint effort. Context-aware analysis joins forces with precise term searches within the system, making sure mentions such as “Section 8(1)” land in the right spot.
+
+  \paragraph{}
+  Most of the time, one piece picks up when another slows - keeping everything moving without extra strain. When parts run low, the rest adjust on their own, never piling too much in one spot.
+
+  \subsection{Economic Feasibility}
+
+  \paragraph{}
+  Most savings happen because LexiGuard operates right on your own devices, not through outside systems. Tools such as Ollama remove recurring charges completely, while also skipping the lag often found with online platforms. With everything staying close to home, speed improves without extra cost piling up. Performance gains emerge simply by cutting out distant data trips.
+
+  \paragraph{}
+  Inside the company’s secure network, information rarely slips out. Imagine breaking rules set by, for ex, the 2023 \ac{dpdp} Act, this can easily cost upto Rs. 250 crore in damages.
+
+  \subsection{Social and Legal Feasibility}
+
+  \paragraph{}
+Instead of taking over a lawyer's job, lexiguard exists to assist them. Consider lexiguard as an extension of the lawyer's workflow, where instead of going through each legal documents and old papers one by one, just sit back and use the brain for actual staging of the case and let lexiguard do all the work of analyzing the corpuses.
+
+  \paragraph{}
+  Staying in control - people hold that line firmly. Where support counts, this tool lends a hand but hands choices back every time. Clarity shapes trust, each part knowing its place while space stays open between them.
+
+\section{System Specification}
+
+\subsection{Hardware Specification}
+\begin{itemize}
+\item \textbf{Processor:} AMD Ryzen 7 5800U (8 cores, 16 threads) or equivalent
+\item \textbf{RAM:} Minimum 16 GB DDR4
+\item \textbf{Storage:} Around 10 GB free space (for models and vector storage)
+\item \textbf{GPU:} Optional (system works without dedicated \ac{gpu})
+\item \textbf{Network:} Offline / air-gapped setup
+\item \textbf{System Type:} x86\_64 architecture with AVX2 support
+\item \textbf{Input Devices:} Keyboard and mouse
+\item \textbf{Output Devices:} Standard display
+\end{itemize}
+
+\subsection{Software Specification}
+\begin{itemize}
+\item \textbf{Operating System:} Linux (Arch/Ubuntu) or Windows 11 (WSL2)
+\item \textbf{Programming Language:} Python 3.11 or higher
+\item \textbf{Inference Engine:} Ollama (Llama 3 – 8B quantized model)
+\item \textbf{Framework:} LangChain 0.1.x
+\item \textbf{Vector Database:} ChromaDB (local mode)
+\item \textbf{Libraries:} PyMuPDF, FlashRank, Sentence-Transformers, NumPy
+\item \textbf{Development Tools:} VS Code / Pulsar
+\item \textbf{Version Control:} Git
+\item \textbf{Evaluation Tools:} RAGAS and custom \ac{nli}-based scripts
+\end{itemize}

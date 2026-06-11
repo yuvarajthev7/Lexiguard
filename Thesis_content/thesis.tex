@@ -1,0 +1,80 @@
+\documentclass{VITSCOPEThesis}
+
+\usepackage{acro}
+\usepackage[T1]{fontenc}
+% \usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath}
+\sloppy
+\acsetup{list/template=longtable}
+
+\input{acronym.tex}
+
+\begin{document}
+
+\pagestyle{plain}
+\pagenumbering{roman}
+
+%---------------------------------------------------------------
+% Table of Contents
+\setcounter{page}{-1}
+\tableofcontents
+\newpage
+
+%---------------------------------------------------------------
+% Executive Summary
+\chapter*{EXECUTIVE SUMMARY}
+\addcontentsline{toc}{chapter}{Executive Summary}
+\input{execsummary.tex}
+\newpage
+
+%---------------------------------------------------------------
+% List of Tables
+\listoftables
+\addcontentsline{toc}{chapter}{List of Tables}
+\newpage
+
+%---------------------------------------------------------------
+% List of Figures
+\listoffigures
+\addcontentsline{toc}{chapter}{List of Figures}
+\newpage
+
+\addcontentsline{toc}{chapter}{List of Abbreviations}
+\printacronyms[name=List of Abbreviations]
+%---------------------------------------------------------------
+\chapter*{SYMBOLS AND NOTATIONS}
+\addcontentsline{toc}{chapter}{Symbols and Notations}
+
+\begin{tabular}{ll}
+	$k_1$ \quad BM25 term frequency scaling parameter \\
+	$b$ \quad BM25 length normalization parameter \\
+\end{tabular}
+
+%---------------------------------------------------------------
+% Main Chapters
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+\include{chapters/chapter1}
+\include{chapters/chapter2}
+\include{chapters/chapter3}
+\include{chapters/chapter4}
+\include{chapters/chapter5}
+\include{chapters/chapter6}
+\include{chapters/chapter7}
+\include{chapters/chapter8}
+
+%---------------------------------------------------------------
+% Bibliography
+\bibliography{references}
+
+%---------------------------------------------------------------
+% Appendices
+\newpage
+\include{appendix/sourcecode}
+
+% \newpage
+% \include{appendix/publication}
+
+\end{document}

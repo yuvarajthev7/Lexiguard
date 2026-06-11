@@ -1,0 +1,208 @@
+\begin{thebibliography}{}
+
+\bibitem[Bommarito and Katz, 2021]{bommarito2021measuring}
+Bommarito, M.~J. and Katz, D. (2021).
+\newblock Gpt-3 models for legal complexity analysis.
+\newblock {\em Proc. ICAIL}.
+
+\bibitem[Borgeaud et~al., 2022]{pmlr-v162-borgeaud22a}
+Borgeaud, S. et~al. (2022).
+\newblock Improving language models by retrieving from trillions of tokens.
+\newblock In {\em ICML}, pages 2206--2240.
+
+\bibitem[Chalkidis et~al., 2020]{chalkidis-etal-2020-legal}
+Chalkidis, I. et~al. (2020).
+\newblock Legal-bert.
+\newblock In {\em EMNLP}, pages 2898--2904.
+
+\bibitem[Contissa et~al., 2018]{contissa2018claudette}
+Contissa, G. et~al. (2018).
+\newblock Claudette: an automated detector of unfair clauses in online terms of
+  service.
+\newblock In {\em Artificial Intelligence and Law}.
+
+\bibitem[Cui et~al., 2023]{cui2023chatlaw}
+Cui, J. et~al. (2023).
+\newblock Chatlaw: Open-source legal llm.
+\newblock {\em Proc. ACL}.
+
+\bibitem[Dziri et~al., 2022]{dziri-etal-2022-origin}
+Dziri, N. et~al. (2022).
+\newblock On the origin of hallucinations in conversational models.
+\newblock In {\em NAACL}.
+
+\bibitem[Formal et~al., 2021]{formal2021splade}
+Formal, T. et~al. (2021).
+\newblock Splade: Sparse retrieval model.
+\newblock In {\em SIGIR}, pages 2288--2292.
+
+\bibitem[Frantar et~al., 2023]{frantar2023gptq}
+Frantar, E. et~al. (2023).
+\newblock Gptq: Accurate post-training quantization.
+\newblock In {\em ICLR}.
+
+\bibitem[Gao et~al., 2024]{gao2024rag}
+Gao, Y. et~al. (2024).
+\newblock Retrieval-augmented generation: A survey.
+\newblock {\em IEEE Access}.
+
+\bibitem[Guu et~al., 2020]{guu2020realm}
+Guu, K., Lee, K., Tung, Z., Pasupat, P., and Chang, M.-W. (2020).
+\newblock Realm: Retrieval-augmented language model pre-training.
+\newblock In {\em International Conference on Machine Learning}, pages
+  3929--3938. PMLR.
+
+\bibitem[Henderson et~al., 2022]{henderson2022foundations}
+Henderson, P. et~al. (2022).
+\newblock The pile of law.
+\newblock {\em Proc. NeurIPS}.
+
+\bibitem[Honovich et~al., 2022]{honovich-etal-2022-true}
+Honovich, O. et~al. (2022).
+\newblock True teacher.
+\newblock In {\em NAACL}.
+
+\bibitem[Hou et~al., 2024]{hou2024hallucinate}
+Hou, L. et~al. (2024).
+\newblock How do language models hallucinate legal analysis, and how can we
+  detect them?
+\newblock In {\em EMNLP (Findings)}.
+
+\bibitem[Izacard and Grave, 2021]{izacard-grave-2021-leveraging}
+Izacard, G. and Grave, E. (2021).
+\newblock Leveraging passage retrieval with generative models for open domain
+  question answering.
+\newblock In {\em EACL}, pages 874--880.
+
+\bibitem[Jiang et~al., 2023]{jiang-etal-2023-active}
+Jiang, Z. et~al. (2023).
+\newblock Active retrieval augmented generation.
+\newblock In {\em EMNLP}, pages 7969--7992.
+
+\bibitem[Karpukhin et~al., 2020]{karpukhin-etal-2020-dense}
+Karpukhin, V. et~al. (2020).
+\newblock Dense passage retrieval for open-domain qa.
+\newblock In {\em EMNLP}, pages 6769--6781.
+
+\bibitem[Katz et~al., 2017]{katz2017predicting}
+Katz, D.~M. et~al. (2017).
+\newblock Predicting supreme court behavior.
+\newblock {\em PLOS ONE}, 12(4).
+
+\bibitem[Koreeda and Manning, 2021]{koreeda2021contract}
+Koreeda, Y. and Manning, C.~D. (2021).
+\newblock Contractnli: A dataset for document-level natural language inference
+  for contracts.
+\newblock In {\em EMNLP}.
+
+\bibitem[Kwon et~al., 2023]{kwon2023vllm}
+Kwon, W. et~al. (2023).
+\newblock Efficient memory management for large language model serving with
+  pagedattention.
+\newblock In {\em SOSP}.
+
+\bibitem[Lewis et~al., 2020]{lewis2020rag}
+Lewis, P., Perez, E., Piktus, A., Petroni, F., Karpukhin, V., Goyal, N.,
+  K{\"u}ttler, H., Lewis, M., Yih, W.-t., and Rockt{\"a}schel, T. (2020).
+\newblock Retrieval-augmented generation for knowledge-intensive nlp tasks.
+\newblock In {\em Advances in Neural Information Processing Systems},
+  volume~33, pages 9459--9474.
+
+\bibitem[Luan et~al., 2021]{luan2021sparse}
+Luan, Y. et~al. (2021).
+\newblock Sparse, dense, and attentional representations.
+\newblock {\em TACL}, 9:329--345.
+
+\bibitem[Malali, 2025]{malali2025role}
+Malali, N. (2025).
+\newblock The role of retrieval-augmented generation (rag) in financial
+  document processing.
+\newblock {\em International Journal of Management Technology}.
+
+\bibitem[Mallen et~al., 2023]{mallen-etal-2023-trust}
+Mallen, A. et~al. (2023).
+\newblock When not to trust language models.
+\newblock In {\em ACL}, pages 9802--9822.
+
+\bibitem[Min et~al., 2023]{min-etal-2023-factscore}
+Min, S. et~al. (2023).
+\newblock Factscore evaluation.
+\newblock In {\em EMNLP}, pages 12076--12100.
+
+\bibitem[Qin et~al., 2024]{qin2024robust}
+Qin, R. et~al. (2024).
+\newblock Robust implementation of retrieval-augmented generation on edge-based
+  computing-in-memory architectures.
+\newblock {\em Proc. arXiv}.
+
+\bibitem[Ram et~al., 2023]{ram2023scaling}
+Ram, O. et~al. (2023).
+\newblock Scaling retrieval-augmented language models.
+\newblock {\em arXiv preprint arXiv:2303.07678}.
+
+\bibitem[Ren et~al., 2021]{qu-etal-2021-rocketqa}
+Ren, R. et~al. (2021).
+\newblock Rocketqav2: A joint training method.
+\newblock In {\em EMNLP}.
+
+\bibitem[Robertson and Zaragoza, 2009]{robertson2009probabilistic}
+Robertson, S. and Zaragoza, H. (2009).
+\newblock The probabilistic relevance framework: Bm25 and beyond.
+\newblock {\em Foundations and Trends in Information Retrieval}, 3(4):333--389.
+
+\bibitem[Santhanam et~al., 2022]{santhanam-etal-2022-colbertv2}
+Santhanam, K. et~al. (2022).
+\newblock Colbertv2 retrieval.
+\newblock In {\em NAACL}, pages 3715--3734.
+
+\bibitem[Sheng et~al., 2023]{sheng2023flexgen}
+Sheng, Y. et~al. (2023).
+\newblock Flexgen.
+\newblock In {\em ICML}.
+
+\bibitem[Shi et~al., 2023]{shi2023relisting}
+Shi, F. et~al. (2023).
+\newblock Relisting: Robustness to irrelevant context.
+\newblock {\em arXiv preprint arXiv:2305.13259}.
+
+\bibitem[Sileo et~al., 2019]{sileo2019mining}
+Sileo, D. et~al. (2019).
+\newblock Mining privacy policies to check gdpr compliance.
+\newblock In {\em Proc. LREC}.
+
+\bibitem[Thakur et~al., 2021]{thakur2021beir}
+Thakur, N. et~al. (2021).
+\newblock Beir: Benchmark for ir models.
+\newblock In {\em NeurIPS}.
+
+\bibitem[Thorne et~al., 2018]{thorne-etal-2018-fever}
+Thorne, J. et~al. (2018).
+\newblock Fever fact verification dataset.
+\newblock In {\em NAACL}, pages 809--819.
+
+\bibitem[Wang et~al., 2023]{wang2023devil}
+Wang, K. et~al. (2023).
+\newblock The devil is in the details: Empirical analysis of hybrid retrieval.
+\newblock In {\em CIKM}.
+
+\bibitem[Wu et~al., 2023]{wu2023privacy}
+Wu, C. et~al. (2023).
+\newblock Privacy-utility trade-off in edge-deployed large language models.
+\newblock In {\em IEEE S\&P}.
+
+\bibitem[Xiao et~al., 2023]{xiao2023smoothquant}
+Xiao, G. et~al. (2023).
+\newblock Smoothquant.
+\newblock In {\em ICML}.
+
+\bibitem[Yoran et~al., 2023]{yoran2023making}
+Yoran, O. et~al. (2023).
+\newblock Making retrieval-augmented models robust.
+\newblock {\em arXiv preprint arXiv:2310.01558}.
+
+\bibitem[Zhong et~al., 2020]{zhong2020jec}
+Zhong, H. et~al. (2020).
+\newblock Nlp for legal reading comprehension.
+\newblock In {\em AAAI}.
+
+\end{thebibliography}

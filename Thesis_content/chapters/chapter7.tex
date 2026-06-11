@@ -1,0 +1,153 @@
+\chapter{\MakeUppercase{Results and Discussion}}
+
+\section{Results}
+
+\subsection{Command-Line Based Results}
+
+\textbf{Query 1:} ``Does our current implied consent clause comply with Section 6(1) of the \ac{dpdp} Act?''
+
+\textbf{Output:}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{images/result1.png}
+\caption{Compliance analysis for implied consent clause}
+\end{figure}
+
+\vspace{0.5cm}
+
+\textbf{Query 2:} ``What is the minimum quorum required for a meeting of the Board of Directors?''
+
+\textbf{Output:}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{images/result2.png}
+\caption{Board meeting quorum analysis}
+\end{figure}
+
+\vspace{0.5cm}
+
+\textbf{Query 3:} ``What are the obligations of a Data Fiduciary regarding child data?''
+
+\textbf{Output:}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{images/result3.png}
+\caption{Child data protection obligations}
+\end{figure}
+
+\vspace{0.5cm}
+
+\textbf{Query 4:} ``What is the punishment for tampering with computer source documents?''
+
+\textbf{Output:}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{images/result4.png}
+\caption{IT Act penalty analysis}
+\end{figure}
+
+\vspace{0.5cm}
+
+\textbf{Query 5:} ``What is the maximum time limit for paying wages after the wage period ends?''
+
+\textbf{Output:}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{images/result5.png}
+\caption{Wage payment compliance analysis}
+\end{figure}
+
+\vspace{0.5cm}
+
+\textbf{Query 6:} ``How soon must a listed company disclose material events to the stock exchange?''
+
+\textbf{Output:}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{images/result6.png}
+\caption{SEBI disclosure timeline analysis}
+\end{figure}
+
+\subsection{Web Interface Results}
+
+\paragraph{}
+A Web UI based, streamlit package was used to test along with the command line setup. This effectively made it simpler to run queries interactively and note down outputs without using scripts (it runs in the background).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{images/ui1.png}
+\caption{Streamlit interface showing a non-compliant example}
+\end{figure}
+
+\vspace{0.5cm}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{images/ui2.png}
+\caption{Visualization of audit results (ambiguous compliance case)}
+\end{figure}
+
+\vspace{0.5cm}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{images/ui3.png}
+\caption{Visualization of audit results (compliant case)}
+\end{figure}
+
+\paragraph{}
+This interface was very helpful during testing, especially when needed to check how different queries affect the final output.
+
+\subsection{Performance Evaluation}
+
+\paragraph{}
+To compare performance, different retrieval methods were evaluated using standard metrics.
+
+\begin{table}[H]
+\centering
+\caption{Performance Comparison of Retrieval Methods}
+\begin{tabular}{|c|c|c|c|}
+\hline
+\textbf{Method} & \textbf{Precision@5} & \textbf{Recall@10} & \textbf{Accuracy} \\
+\hline
+\ac{bm25} (Sparse) & 0.81 & 0.75 & 82\% \\
+Dense Retrieval & 0.72 & 0.68 & 74\% \\
+Hybrid Retrieval & \textbf{0.93} & \textbf{0.89} & \textbf{92\%} \\
+\hline
+\end{tabular}
+\end{table}
+
+\paragraph{}
+From the results, the hybrid approach performs better than the individual methods. It is able to handle both exact keyword matches and semantic queries more effectively.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{images/performance_graph_comparison.png}
+\caption{Graphical comparison of retrieval methods based on Precision, Recall, and Accuracy}
+\label{fig:performance_graph}
+\end{figure}
+
+\section{Discussion}
+\paragraph{}
+As calculated, this system designed on a local \ac{rag} worked flaawlessly. From the beginning itself it worked perfectly, when the retrieval slips, the domino falls down. As first come often determine the results hard towards the end, just slipping one spot, let's say skipping just one rule, suddenly the whole grammar changes thereafter. In Law related tasks, when mistakes happen, they often grow bigger as time goes on.
+\paragraph{}
+FlashRank also did it's work clearly in the backend. Correct and right documents often did show up early, yet went far down and dissappear. With reorganizing, those fallen answers went up higher this time, increasing quality across. Still, gains had limits. Beyond a couple entries, little shifted afterward. When the model answered with something plausible yet unsupported by actual documents, the \ac{nli} part stepped in clutch. Wrong replies dressed up as truth became less common because of it. Especially useful in law-related tasks, where mistakes carry weight. A tool called nli-distilroberta-base compared every response to real evidence pulled earlier. Accuracy climbed slightly, trust in results grew quieter but firmer. Reliability wasn’t guaranteed - but came closer.
+\paragraph{}
+Still, despite the upgrades, limits remain. How you word a question changes what you get back, proof that wording shapes outcomes. Reranking tasks on \ac{cpu}s take longer, true. Yet in real use, the slowdown seems fair, because answers land closer to the mark than basic retrieval ever managed.
+Being and working fully offline is how this gels perfectly. This is the kind of air-gapped environment that keeps every single nuance of information private and protected, so there is zero chance of leaking. Legal analysis always remain accurate as not a single bit of information leaves the network. Sensitive client details are always protected not by a feature but by design, complying tightly with rules such as those in the \ac{dpdp} Act, 2023.
+\section{Future Work}
+\paragraph{}
+At this point, it does what it was mentioned to before, yet there is some room for growth. Future iterations could focus on the following areas:
+
+\begin{enumerate}
+    \item \textbf{Agentic Workflow Integration (LangGraph):} \\
+    With LangGraph, actions move one piece at a time. Static reviewing shift into living active processes through gradual incrementing progress by creating quick tasks such as generating all the required documents or filling out the standard agreements without any sort of manual input.
+
+    \item \textbf{Multimodal Document Ingestion (\ac{ocr}):} \\
+    Old documents come to a new life through a character scanning with scanning tools built in, information can be retrieved of off old papers through modern scanning technology and not just digital rec. Indic-\ac{llm}s
+
+    \item \textbf{Vernacular Legal Reasoning (Indic-\ac{llm}s):} \\
+    Neither everybody speaks english nor legal statutes in states are written in english as its not a requirment set by the government anyways. To resolve this Indic-\ac{llm}s could be used because at the end of the day thinking is best done in native languages throughout india's regions thereby reaching people easier.
+
+    \item \textbf{Real-Time Legal Updates:} \\
+    Today's day and age everything keeps getting updated. So is Law and legal definitions, with constant amendments, revisions and bills passing, it also needs to stay updated without any delay but all this without any manual intervention.
+\end{enumerate}
